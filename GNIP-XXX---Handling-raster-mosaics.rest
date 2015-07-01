@@ -68,14 +68,14 @@ Use cases
 If the checkbox "Mosaic" is checked, once the data upload is completed, the user will be asked if the uploaded file is a granule belonging to an existent Mosaic, or if a new Mosaic should be created.
 
 Creating the mosaic
-___________________
+-------------------
 
 When creating the mosaic, the user should give information about 
 
 
 
 Adding a granule
-________________
+----------------
 
 
 
