@@ -6,7 +6,17 @@ GNIP XXX - Handling raster mosaics
 Overview
 ********
 
-It is proposed to add functionality to provide 
+GeoServer supports mosaics with custom dimensions, but there is no way to configure them on GeoNode.
+
+It is proposed to add new (optional) functionalities to provide handling of mosaics. 
+
+Operations shall include as a minimum:
+
+- allow users to create a mosaic with custom dimensions (or at least a simplified dimensions set, including a couple of time dimensions and an elevation dimension).
+- allow users to add granules to a mosaic;
+- allow users to remove granules from a mosaic.
+
+Such mosaics should be recorded as Layers inside GeoNode.
 
 Proposed By
 ===========
@@ -25,7 +35,7 @@ For Review and Comment
 Motivation
 **********
 
-GeoNode does not currently provide any way for configuring mosaics
+GeoNode does not currently provide any way for configuring mosaics.
 
 ********
 Proposal
@@ -33,10 +43,14 @@ Proposal
 
 It is proposed to
 
+Create a workflow step for the definition of the Dimensions: name, attribute, presentation, resolution, units, unit_symbol, strategy, regex
+
 Issues
 ======
 
-These features should be easily configurable as optional ... i.e. not all GeoNode sites may want to provide them (see GNIP 7), modifications to core geonode classes or methods may make use of these features, but care should be taken make sure they don't cause problems when these modules are *not* configured.
+GeoServer 2.7.x implements improved functionalities to deal with mosaics. This proposal depends on the migration to GeoServer 2.7 (See https://github.com/GeoNode/geonodeissues/2040).
+
+These features should be easily configurable as optional ... i.e. 
 
 
 Testing
