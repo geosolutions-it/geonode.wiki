@@ -70,19 +70,12 @@ If the checkbox "Mosaic" is checked, once the data upload is completed, the user
 Creating the mosaic
 -------------------
 
-When creating the mosaic, the user should give information about 
-
-
+When creating the mosaic, the user should give information about...
 
 Adding a granule
 ----------------
 
-
-
-
-Create a workflow step for the definition of the Dimensions: name, attribute, presentation, resolution, units, unit_symbol, strategy, regex
-
-
+Create a workflow step for the definition of the Dimensions: name, attribute, presentation, resolution, units, unit_symbol, strategy, regex.
 
 Issues
 ======
