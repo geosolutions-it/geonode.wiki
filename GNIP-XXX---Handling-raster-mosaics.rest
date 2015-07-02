@@ -65,13 +65,17 @@ Use cases
 If the checkbox "Mosaic" is checked, once the data upload is completed, the user will be asked if the uploaded file is a granule belonging to an existent Mosaic, or if a new Mosaic should be created.
 
 We have 2 different flows:
+
 * the user just uploaded the first granule for a brand new imagemosaic layer:
-  1. upload the geotiff file 
-  2. ask if the file represents a granule for a brand new mosaic (yes)
-  3. (a) create the mosaic (setup the dimensions)
-  4. setup the granule (assign values to the dimensions)
-  5. setup and ingestion in geoserver
+
+  1. upload the geotiff file.
+  2. ask if the file represents a granule for a brand new mosaic (yes).
+  3. (a) create the mosaic (setup the dimensions).
+  4. setup the granule (assign values to the dimensions).
+  5. setup and ingestion in geoserver.
+
 * the uploaded file is a new granule to add to an existing imagemosaic layer:
+
   1. upload the geotiff file 
   2. ask if the file represents a granule for a brand new mosaic (no)
   3. (b) choose an existing imagemosaic layer in geonode
