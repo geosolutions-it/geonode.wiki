@@ -12,7 +12,7 @@ It is proposed to add new (optional) functionalities to provide handling of mosa
 Operations shall include as a minimum:
 
 - allow users to create a mosaic with custom dimensions (or at least a simplified dimensions set, including a couple of time dimensions and an elevation dimension).
-- allow users to add granules to a mosaic;
+- allow users to add granules to a mosaic.
 - allow users to remove granules from a mosaic.
 
 Such mosaics should be recorded as Layers inside GeoNode.
@@ -89,7 +89,7 @@ These features should be easily configurable as optional ... i.e.
 Testing
 =======
 
-These modules *should* provide their own unit tests, and any integration tests should be added to maintain or increase coverage as necessary. Tests should be written to verify that 
+These modules *should* provide their own unit tests, and any integration tests should be added to maintain or increase coverage as necessary. Tests should be written to verify that...
 
 
 Alternatives
@@ -106,3 +106,5 @@ https://groups.google.com/a/opengeo.org/group/geonode-dev/browse_thread/thread/X
 
 Voting
 ******
+
+N/A
