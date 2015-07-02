@@ -119,7 +119,7 @@ Ingesting granules in GeoServer
 
 This stage receives as input the granule file, the dimensions description, the dimension values and a reference to the imagemosaic layer. The logic will format the filename according to what GeoServer is expecting, and will make the proper calls to the GeoServer importer module (that's why the importer backend should be set in the configuration). 
 
-The importer module has received many improvements in GeoServer 2.7, so we're going to leverage on these new features.
+The importer module has received many improvements in GeoServer 2.7 (see http://docs.geoserver.org/stable/en/user/extensions/importer/rest_examples.html#adding-a-new-granule-into-an-existing-mosaic), so we're going to leverage on these new features, such as image preprocessing.
 
 Deleting granules
 -----------------
@@ -151,6 +151,11 @@ File formats
 ------------
 
 The imagemosaic module in GeoServer can work with several types of raster formats. For the sake of semplicity of the first implementation, only GeoTIFF will be supported initially.
+
+Image preprocessing
+-------------------
+
+Prepocessing on GeoServer side may be made optional, in case the provided GeoTIFF are just ready to be published. 
 
 Testing
 =======
