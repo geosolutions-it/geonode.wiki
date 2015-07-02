@@ -44,12 +44,12 @@ Proposal
 ********
 
 Model
------
+
 
 The `Layer` class should be modified so that it include information if the given instance is referring to a mosaic, and some related info that need to be persisted.
 
 Configuration
--------------
+
 
 In the same way the time info is configured for vector layers, a new option will be added to the `UPLOADER.OPTIONS` dict:
 
@@ -64,17 +64,17 @@ UPLOADER = {
 When a GeoTIFF is selected for upload, if `MOSAIC_ENABLED` is `true`, we'll have a checkbox "Mosaic" (just like the "Time" checkbox for vector layers) to request that the flow for the mosaic handling should  be started.
 
 Use cases
----------
+
 
 If the checkbox "Mosaic" is checked, once the data upload is completed, the user will be asked if the uploaded file is a granule belonging to an existent Mosaic, or if a new Mosaic should be created.
 
 Creating the mosaic
--------------------
+
 
 When creating the mosaic, the user should give information about...
 
 Adding a granule
-----------------
+
 
 Create a workflow step for the definition of the Dimensions: name, attribute, presentation, resolution, units, unit_symbol, strategy, regex.
 
