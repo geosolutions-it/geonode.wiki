@@ -64,29 +64,84 @@ Use cases
 
 If the checkbox "Mosaic" is checked, once the data upload is completed, the user will be asked if the uploaded file is a granule belonging to an existent Mosaic, or if a new Mosaic should be created.
 
+We have 2 different flows:
+* the user just uploaded the first granule for a brand new imagemosaic layer;
+
+  1. upload the geotiff file 
+  2. ask if the file represents a granule for a brand new mosaic (yes)
+  3. (a) create the mosaic (setup the dimensions)
+  4. setup the granule (assign values to the dimensions)
+  5. setup and ingestion in geoserver
+
+* the uploaded file is a new granule to add to an existing imagemosaic layer.
+
+  1. upload the geotiff file 
+  2. ask if the file represents a granule for a brand new mosaic (no)
+  3. (b) choose an existing imagemosaic layer in geonode
+  4. setup the granule (assign values to the dimensions)
+  5. setup and ingestion in geoserver
+
 Creating the mosaic
 -------------------
 
-When creating the mosaic, the user should give information about...
+When creating the mosaic, the user should give information about the associated dimensions, if any.
 
-Adding a granule
+GeoServer uses a quite complex set of files to determine how to retrieve the custom dimensions, extracting them from the granule file name. We want GeoNode to create automatically these files for the users. Setting up these information is anyway quite complex, so the first proposed implementation will offer only a limited choice of additional dimensions: the user will be able to add up to:
+* 2 time dimensions
+* 1 spatial dimension (elevation).
 
+The combinations of this dimension set should anyway cover a great number of use cases.
 
-Create a workflow step for the definition of the Dimensions: name, attribute, presentation, resolution, units, unit_symbol, strategy, regex.
+The user will be able to choose one of these format for each of the time dimension:
 
-Issues
-======
+* year
+* year + month
+* year + month + day
+* year + month + day + hour + minute + second
+
+The elevation will always be parsed as a decimal number.
+
+Once the mosaic is created, the user will be redirected to a page to enter the dimension values of the granule just uploaded.
+
+Setting up a granule
+--------------------
+
+If the mosaic has one or more dimensions, the user will have to insert in the GUI the related values for each of them. GeoNode should already know about the number and the format of the associated dimensions, so the input form should be built appropriately.
+
+We may introduce here a bit of heuristic to find out if the file name of the uploaded file already brings any information about the dimensions, and pre-fill the GUI fields with them.
+
+As said, GeoServer parse the granule file name to retrieve the dimension values. By limiting the dimension set, and by requesting to edit the dimension values in the UI, we are relieving the users from the burden of setting up and testing the regular expressions needed for parsing the input files names.
+
+Ingesting granules in GeoServer
+-------------------------------
+
+This stage receives as input the granule file, the dimensions description, the dimension values and a reference to the imagemosaic layer. The logic will format the filename according to what GeoServer is expecting, and will make the proper calls to the GeoServer importer module (that's why the importer backend should be set in the configuration). 
+
+The importer module has received many improvements in GeoServer 2.7, so we're going to leverage on these new features.
+
+Issues and future improvements
+==============================
+
+GeoServer version
+-----------------
 
 GeoServer 2.7.x implements improved functionalities to deal with mosaics. This proposal depends on the migration to GeoServer 2.7 (See https://github.com/GeoNode/geonodeissues/2040).
 
-These features should be easily configurable as optional ... i.e. 
+Batch import
+------------
 
+The described flows only explain how to add granules one by one. In the future we may want to enable to user to upload and ingest a batch of granules.
+
+
+File formats
+------------
+
+The imagemosaic module in GeoServer can work with several types of raster formats. For the sake of semplicity of the first implementation, only GeoTIFF will be supported initially.
 
 Testing
 =======
 
-These modules *should* provide their own unit tests, and any integration tests should be added to maintain or increase coverage as necessary. Tests should be written to verify that...
-
+This module should provide its own unit tests, and any integration tests should be added to maintain or increase coverage as necessary. 
 
 Alternatives
 ============
@@ -95,10 +150,9 @@ Alternatives
 Feedback
 ********
 
-See the discussion on the geonode-dev list here.
+See the discussion on the geonode-dev list here:
 
-https://groups.google.com/a/opengeo.org/group/geonode-dev/browse_thread/thread/XXXXXXXXXXXXX
- 
+   http://lists.osgeo.org/pipermail/geonode-devel/2015-July/000162.html
 
 Voting
 ******
