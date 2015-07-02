@@ -120,6 +120,18 @@ This stage receives as input the granule file, the dimensions description, the d
 
 The importer module has received many improvements in GeoServer 2.7, so we're going to leverage on these new features.
 
+Deleting granules
+-----------------
+
+The "Update Layer" dialog will have the options "Manage granules" and "Delete".
+
+The "Delete" button will maintain the same semantic as for the other objects, and will remove the whole imagemosaic Layer.
+
+The "Manage granules" button will display a page containing a list of all the granules of the mosaic, where the single granules can be removed from the mosaic.
+
+In order to update a single granule, the user have to delete it from this list, and then run the whole upload procedure.
+
+
 Issues and future improvements
 ==============================
 
