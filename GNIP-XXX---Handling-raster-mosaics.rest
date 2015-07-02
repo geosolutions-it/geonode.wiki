@@ -155,7 +155,7 @@ The imagemosaic module in GeoServer can work with several types of raster format
 Image preprocessing
 -------------------
 
-Prepocessing on GeoServer side may be made optional, in case the provided GeoTIFF are just ready to be published. 
+Preprocessing on GeoServer side may be made optional, in case the provided GeoTIFF are just ready to be published. 
 
 Testing
 =======
