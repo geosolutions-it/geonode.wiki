@@ -20,8 +20,8 @@ Such mosaics should be recorded as Layers inside GeoNode.
 Proposed By
 ===========
 
-* Emanuele Tajariol
-* Alessio Fabiani
+* [Emanuele Tajariol](https://github.com/etj)
+* [Alessio Fabiani](https://github.com/afabiani)
  
 Assigned to Release
 ===================
@@ -44,7 +44,7 @@ Proposal
 ********
 
 Model
-
+-----
 
 The `Layer` class should be modified so that it include information if the given instance is referring to a mosaic, and some related info that need to be persisted.
 
