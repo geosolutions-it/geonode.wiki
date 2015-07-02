@@ -88,6 +88,7 @@ Creating the mosaic
 When creating the mosaic, the user should give information about the associated dimensions, if any.
 
 GeoServer uses a quite complex set of files to determine how to retrieve the custom dimensions, extracting them from the granule file name. We want GeoNode to create automatically these files for the users. Setting up these information is anyway quite complex, so the first proposed implementation will offer only a limited choice of additional dimensions: the user will be able to add up to:
+
 * 2 time dimensions
 * 1 spatial dimension (elevation).
 
