@@ -2,7 +2,6 @@
 GNIP XXX - Handling raster mosaics
 ====================================================
  
-********
 Overview
 ********
 
@@ -26,19 +25,21 @@ Proposed By
  
 Assigned to Release
 ===================
+
 TBD
  
 State
 =====
+
 For Review and Comment
+
  
-**********
 Motivation
 **********
 
 GeoNode does not currently provide any way for configuring mosaics.
 
-********
+
 Proposal
 ********
 
@@ -95,7 +96,6 @@ Alternatives
 ============
 
  
-********
 Feedback
 ********
 
@@ -103,6 +103,6 @@ See the discussion on the geonode-dev list here.
 
 https://groups.google.com/a/opengeo.org/group/geonode-dev/browse_thread/thread/XXXXXXXXXXXXX
  
-******
+
 Voting
 ******
