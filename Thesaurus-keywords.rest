@@ -1,0 +1,66 @@
+
+Migrate the DB
+==============
+
+You need the file ::
+
+   geonode/base/migrations/0008_add_thesaurus_keywords.py
+
+which will update your DB schema.
+
+Run the usual command ::
+
+   python manage.py migrate
+
+to update the schema.
+
+Loading a thesaurus
+===================
+
+You can add a thesaurus into you GeoNode using the ``load_thesaurus`` command::
+
+   python manage.py load_thesaurus --help
+
+  -d, --dry-run         Only parse and print the thesaurus file, without
+                        perform insertion in the DB.
+  --name=NAME           Identifier name for the thesaurus in this GeoNode
+                        instance.
+  --file=FILE           Full path to a thesaurus in RDF format.
+
+In order add the inspire-themes thesaurus into a geonode instance, download it as file ``inspire-theme.rdf``  with the command ::
+
+   wget https://raw.githubusercontent.com/geonetwork/util-gemet/master/thesauri/inspire-theme.rdf
+
+and then issue the command::
+
+   python manage.py load_thesaurus --file inspire-theme.rdf --name inspire_themes
+
+The ``name`` is the identifier you'll use to refer to this thesaurus in your GeoNode instance.
+
+
+Configure a thesaurus in GeoNode
+================================
+
+After you loaded a thesaurus into GeoNode, it should be configured in the ``settings.py`` file (or in the ``local_settings``) in this way::
+
+   THESAURI = [{'name':'THESAURUS NAME', 'required':True|False}, ...]
+
+- The thesaurus ``name`` is the identifier you used in the ``load_thesaurus`` commands. 
+- The optional ``required`` entry will be set to ``True`` if a keyword of this thesaurus is mandatory to complete the metadata. *Currently not implemented.*
+
+So, in order to set up the INSPIRE themes thesaurus you may set the THESAURI value as::
+
+   THESAURI = [{'name':'inspire_themes', 'required':True}]
+
+Auto complete
+=============
+
+Each item in the ``THESAURI`` setting will create an autocomplete entrypoint, with URL :::
+
+   autocomplete/thesaurus_THESAURUSNAME
+
+For instance, the sample ``inspire_themes`` thesaurus will create a service you can use in this way::
+
+    curl "http://SERVER_NAME/autocomplete/thesaurus_inspire_themes/?q=area" 
+
+    <span data-value="403">Area management/restriction/regulation zones and reporting units</span>
