@@ -48,14 +48,15 @@ Configure a thesaurus in GeoNode
 
 After you loaded a thesaurus into GeoNode, it should be configured in the ``settings.py`` file (or in the ``local_settings``) in this way::
 
-   THESAURI = [{'name':'THESAURUS NAME', 'required':True|False}, ...]
+   THESAURI = [{'name':'THESAURUS NAME', 'required':True|False, 'filter':True|False,}, ...]
 
-- The thesaurus ``name`` is the identifier you used in the ``load_thesaurus`` commands. 
-- The optional ``required`` entry will be set to ``True`` if a keyword of this thesaurus is mandatory to complete the metadata. *Currently not implemented.*
+- ``name``: (mandatory string) the identifier you used in the ``load_thesaurus`` commands. 
+- ``required``: (optional boolean) if ``True``, a keyword of this thesaurus is mandatory to complete the metadata. *Currently not implemented.*
+- ``filter``: (optional boolean) if ``True``, a faceted list of keywords of this thesaurus will be presented on the search page.
 
 So, in order to set up the INSPIRE themes thesaurus you may set the THESAURI value as::
 
-   THESAURI = [{'name':'inspire_themes', 'required':True}]
+   THESAURI = [{'name':'inspire_themes', 'required':True, 'filter':True}]
 
 Auto complete
 =============
