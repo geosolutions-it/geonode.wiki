@@ -1,10 +1,11 @@
 
-Migrate the DB
-==============
+Update the DB
+=============
 
-You need the file ::
+You need the files ::
 
    geonode/base/migrations/0008_add_thesaurus_keywords.py
+   geonode/base/migrations/0009_resourcebase_tkeywords.py
 
 which will update your DB schema.
 
