@@ -10,6 +10,10 @@ Monitoring API exposes various data to monitoring client.
 
 API root URL is ``/monitoring/``, each path in this documentation is relative to that root.
 
+### Valid from/valid to
+
+Monitoring collects data periodically, in fixed periods (usually 1 minute). Each metric data is a value (or values if they are split by additional indicators, like resource, label etc) accumulated within that period. 
+
 #### Host
 
 Host is a physical or virtualized instance, on which specific service (GeoNode or GeoServer) is running. This entity is not monitored, but it's used to group services by their deployment location. Hosts list is available in API in ``/api/hosts/`` endpoint:
@@ -347,3 +351,291 @@ where:
  * ``name`` name of metric
  * ``unit`` suggested Y-axis label, describing data units
 
+#### Metric Data
+
+Core feature of monitoring API is ability to get data for given metric for specified period. Metric value is a data set for fixed period of time, from which data were collected and processed for one specific metric name. Additionally, each metric can have data calculated for specific services, resources, labels and ows_services. Metric data API has several features:
+ * it can show metric data within specific time frame, down to 1 minute granularity (may be less if collection intervals are lower). 
+ * it can show metric data aggregated with custom granularity (for example from last 48 hours with 15 minutes granularity).
+ * it can show metric data for whole monitored setup or for specific resource, label (like user agent type), monitored service (just for geonode or just for geoserver), OWS service type. Params can be joined in one query.
+
+API endpoint is: ``/api/metric_data/METRIC_NAME/``:
+
+Sample request for ``request.ua`` metric in specific time window (between 10am and 2pm of 2017-08-03) and data granularity (1h)
+
+```
+GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&valid_to=2017-08-03%2014:00:00&interval=3600
+
+{
+  "data": {
+    "input_valid_from": "2017-08-03T10:00:00",
+    "input_valid_to": "2017-08-03T14:00:00",
+    "data": [
+      {
+        "valid_from": "2017-08-03T10:00:00",
+        "data": [],
+        "valid_to": "2017-08-03T11:00:00"
+      },
+      {
+        "valid_from": "2017-08-03T11:00:00",
+        "data": [
+          {
+            "samples_count": 10,
+            "val": "10.0000",
+            "min": "1.0000",
+            "max": "1.0000",
+            "sum": "10.0000",
+            "label": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:53.0) Gecko/20100101 Firefox/53.0",
+            "metric_count": 10
+          },
+          {
+            "samples_count": 790,
+            "val": "790.0000",
+            "min": "19.0000",
+            "max": "79.0000",
+            "sum": "790.0000",
+            "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.78 Safari/537.36",
+            "metric_count": 22
+          },
+          {
+            "samples_count": 150,
+            "val": "150.0000",
+            "min": "15.0000",
+            "max": "15.0000",
+            "sum": "150.0000",
+            "label": "Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1",
+            "metric_count": 10
+          }
+        ],
+        "valid_to": "2017-08-03T12:00:00"
+      },
+      {
+        "valid_from": "2017-08-03T12:00:00",
+        "data": [],
+        "valid_to": "2017-08-03T13:00:00"
+      },
+      {
+        "valid_from": "2017-08-03T13:00:00",
+        "data": [
+          {
+            "samples_count": 37,
+            "val": "37.0000",
+            "min": "4.0000",
+            "max": "12.0000",
+            "sum": "37.0000",
+            "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.40 Safari/537.36",
+            "metric_count": 4
+          }
+        ],
+        "valid_to": "2017-08-03T14:00:00"
+      }
+    ],
+    "metric": "request.ua",
+    "interval": 3600,
+    "type": "count",
+    "axis_label": "Count",
+    "label": null
+  }
+}
+
+```
+
+Metric data response is wrapped with following envelope:
+
+```
+  "data": {
+    "input_valid_from": "2017-08-03T10:00:00",
+    "input_valid_to": "2017-08-03T14:00:00",
+    "metric": "request.ua",
+    "interval": 3600,
+    "type": "count",
+    "axis_label": "Count",
+    "label": null,
+    "data": [
+      ... # actual data
+    ],
+  }
+}
+```
+
+where:
+
+ * ``input_valid_from`` and ``input_valid_to`` are parsed and aligned timestamps for which data are returned,
+ * ``metric`` is metric name for which response is returned,
+ * ``interval`` data aggregation interval used, in seconds (if none is provided, 60 seconds are used, unless time window is larger than 24 hours),
+ * ``type`` is metric data type, which describes internally how data are aggregated (sum, average or min/max function). 
+ * ``axis_label`` is suggested value-axis label to be used in chart
+ * ``label`` is metric data label used (no label by default).
+
+Metric data item is build as following structure:
+
+```
+        {
+        "valid_from": "2017-08-03T13:00:00",
+        "valid_to": "2017-08-03T14:00:00"
+        "data": [
+          {
+            "samples_count": 37,
+            "val": "37.0000",
+            "min": "4.0000",
+            "max": "12.0000",
+            "sum": "37.0000",
+            "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.40 Safari/537.36",
+            "metric_count": 4
+          },
+          {
+            "samples_count": 20,
+            "val": "20.0000",
+            "min": "4.0000",
+            "max": "10.0000",
+            "sum": "20.0000",
+            "label": "Internet Explorer 4.0",
+            "metric_count": 3
+          },
+        ],
+        
+      }
+```
+
+ where:
+ * ``valid_from`` and ``valid_to`` are timestamps of data aggregation period
+ * ``data`` is a list of value rows. When ``data`` is empty, that means no data were collected for input params.
+ * each ``data`` element contains:
+
+   * ``label`` label value associated with metric data value. This can describe user-provided differentiation value (user agent string, request method etc), or, if such value is not in use, default, "count" or "value" label. 
+   * ``val`` is metrid data aggregated value, which should be used by frontend application. For ``request.ua`` this means count of requests for given user agent string, for ``response.time`` that will return average response time.
+   * ``min``, ``max``, ``sum`` are helper statistical values to give insight on data used,
+   * ``samples_count`` is a sum of all samples counts (actual requests) used for this calculation
+   * ``metric_count`` is a number of metric data used to calculate the value.
+
+
+Metric data can be filtered with following params:
+ * ``valid_from`` timestamp (date or date + time) meaning that data should be newer than this timestamp
+ * ``valid_to`` timestamp (date or date + time) meaning that data should be older than this timestamp
+ * ``interval`` data aggregation interval, in seconds. See below notes about intervals and timestamps alignment
+ * ``label`` label value only for which data should be returned (see [Labels](#Labels))
+ * ``resource`` id of resource (see [Resources](#Resources)) for which data should be returned
+ * ``service`` name of service (see [Services](#Services)) for which data should be returned
+ * ``ows_service`` name of service (see [OWS Services](#OWS Service)) for which data should be returned
+
+##### Timestamps alignment
+
+Data collected by monitoring are aggregated into fixed period values. This have several consequences:
+ * you cannot query for time window smaller than aggregation period
+ * when querying for time window, input valid_from and valid_to will be aligned to possible actual valid_from and valid_to values. Alignment is calculated from 0:00h each day. For best results, you should use intervals that can be aligned without reminders. 
+ * timestamps alignment may produce more rows than you expect in some cases. For example, let's say client application want to have data aggregated with 5 minutes interval. Search for data between 12:04 and 12:06, even if interval between those two (2 minutes) is smaller than data interval (5 minutes), this will be aligned to data intervals, which will be:
+ 
+  * from 12:00 to 12:05
+  * from 12:05 to 12:10
+
+ If data aggregation period ends in the future, there's good chance it will not contain any data.
+
+#### Exceptions
+
+Exceptions are served with separate API endpoints. Those endpoints will return:
+ * list of exceptions captured
+ * exception details
+
+ List of exceptions is available in ``/api/exceptions/`` endpoint:
+
+```
+GET /monitoring/api/exceptions/
+
+{
+  "exceptions": [
+    {
+      "url": "/monitoring/api/exceptions/8/",
+      "error_type": "exceptions.ValueError",
+      "id": 8,
+      "service": {
+        "type": "geonode",
+        "name": "local-geonode"
+      },
+      "created": "2017-06-20T17:50:24.922"
+    },
+    {
+      "url": "/monitoring/api/exceptions/9/",
+      "error_type": "org.geoserver.platform.ServiceException",
+      "id": 9,
+      "service": {
+        "type": "geoserver",
+        "name": "local-geoserver"
+      },
+      "created": "2017-06-26T15:33:20.152"
+    },
+    {
+      "url": "/monitoring/api/exceptions/10/",
+      "error_type": "django.db.utils.ProgrammingError",
+      "id": 10,
+      "service": {
+        "type": "geonode",
+        "name": "local-geonode"
+      },
+      "created": "2017-06-27T12:32:37.032"
+    },
+  ]
+}
+```
+
+Each exception in list contains:
+ * ``error_type`` which is a class of exception
+ * ``id`` object id for given exception recorded
+ * `` service`` service object, on which exception was recorded
+ * ``created`` exception recorded timestamp
+ * ``url`` url with exception details
+
+Exception details:
+
+```
+GET /monitoring/api/exceptions/30/
+
+{
+  "error_data": "Traceback (most recent call last):\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/handlers/base.py\", line 132, in get_response\n    response = wrapped_callback(request, *callback_args, **callback_kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 71, in view\n    return self.dispatch(request, *args, **kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 89, in dispatch\n    return handler(request, *args, **kwargs)\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/contrib/monitoring/views.py\", line 176, in get\n    return json_response({self.output_name: out})\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/utils.py\", line 619, in json_response\n    body = json.dumps(body, cls=DjangoJSONEncoder)\n  File \"/usr/lib64/python2.7/json/__init__.py\", line 251, in dumps\n    sort_keys=sort_keys, **kw).encode(obj)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 207, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 270, in iterencode\n    return _iterencode(o, 0)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/serializers/json.py\", line 115, in default\n    return super(DjangoJSONEncoder, self).default(o)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 184, in default\n    raise TypeError(repr(o) + \" is not JSON serializable\")\nTypeError: <Service: Service: local-geoserver@localhost> is not JSON serializable\n",
+  "service": {
+    "type": "geonode",
+    "name": "local-geonode"
+  },
+  "created": "2017-07-24T13:29:28.321",
+  "error_type": "exceptions.TypeError",
+  "request": {
+    "ows_service": null,
+    "client": {
+      "ip": "127.0.0.1",
+      "position": {
+        "lat": null,
+        "country": null,
+        "lon": null,
+        "city": null
+      },
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.40 Safari/537.36",
+      "user_agent_family": "PC / Linux / Chrome 60.0.3112"
+    },
+    "request": {
+      "path": "/monitoring/api/exceptions/",
+      "host": "localhost:8000",
+      "method": "GET",
+      "created": "2017-07-24T13:29:28.280"
+    },
+    "response": {
+      "status": 200,
+      "time": 30,
+      "type": "text/html; charset=utf-8",
+      "size": 0
+    },
+    "resources": []
+  },
+  "error_message": "exceptions.TypeError"
+}
+```
+
+Details contain:
+ * ``error_type`` which is a class of exception
+ * ``error_message`` message provided with error
+ * ``error_data`` is a plain text with stack trace
+ * ``service`` service object, on which exception was recorded
+ * ``created`` exception recorded timestamp
+ * ``request`` information on request associated with this error:
+   * ``ows_service`` name of OWS service associated with request
+   * ``client`` requesting client information
+   * ``request`` details on request received
+   * ``response`` details on response send back
+   * ``resources`` list of resources affected
