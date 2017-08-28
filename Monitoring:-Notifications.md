@@ -35,7 +35,7 @@
 
 ## Notification creation
 
-This call allows to create new notification:
+This form data allows to create new notification:
 
 ```
 POST /monitoring/api/notifications/config/
@@ -84,14 +84,14 @@ Response is a serialized ``NotificationCheck`` wrapped with standard response en
     "last_send": null,
     "description": "more test",
     "user_threshold": {
-      "233": {
+      "request.count.max_value": {
         "max": 100,
         "metric": "request.count",
         "steps": null,
         "description": "Min number of request",
         "min": 0
       },
-      "234": {
+      "request.count.min_value": {
         "max": null,
         "metric": "request.count",
         "steps": null,
@@ -106,3 +106,158 @@ Response is a serialized ``NotificationCheck`` wrapped with standard response en
 }
 ```
 
+## Notification edition (by user)
+
+Notification edition is a bit different in syntax than creation. This is due that edition 
+
+```
+POST /monitoring/api/notifications/config/{{notification_check_id}}/
+
+request.count.max_value=val
+description=more tesddddt
+request.count.min_value=1
+name=new name
+emails=list of emails
+```
+Response:
+
+```
+```
+
+
+## Notification list
+
+This call will return list of available notifications:
+
+```
+GET /monitoring/api/notifications/config/
+
+
+{"status": "ok", 
+ "notifications": [ {"url": "/monitoring/api/notifications/config/2/", 
+                     "description": "detects when requests are not handled", 
+                     "id": 2, 
+                     "name": "geonode is not working"}],
+ "errors": {},
+ "data": {"key": "notifications"}, 
+ "success": true}
+```
+
+## Notification details
+
+This will return details for notification, including form and list of allowed fields:
+
+```
+GET /monitoring/api/notifications/config/{{notification_id}}/
+
+{
+  "status": "ok",
+  "errors": {},
+  "data": {
+    "fields": [
+      {
+        "use_resource": false,
+        "description": "Number of handled requests is lower than",
+        "metric": {
+          "class": "geonode.contrib.monitoring.models.Metric",
+          "name": "request.count",
+          "id": 2
+        },
+        "use_label": false,
+        "use_ows_service": false,
+        "field_option": "min_value",
+        "use_service": false,
+        "notification_check": {
+          "class": "geonode.contrib.monitoring.models.NotificationCheck",
+          "name": "geonode is not working",
+          "id": 2
+        },
+        "field_name": "request.count.min_value",
+        "id": 3
+      },
+      {
+        "use_resource": false,
+        "description": "No response for at least",
+        "metric": {
+          "class": "geonode.contrib.monitoring.models.Metric",
+          "name": "request.count",
+          "id": 2
+        },
+        "use_label": false,
+        "use_ows_service": false,
+        "field_option": "max_timeout",
+        "use_service": false,
+        "notification_check": {
+          "class": "geonode.contrib.monitoring.models.NotificationCheck",
+          "name": "geonode is not working",
+          "id": 2
+        },
+        "field_name": "request.count.max_timeout",
+        "id": 4
+      },
+      {
+        "use_resource": false,
+        "description": "Response time is higher than",
+        "metric": {
+          "class": "geonode.contrib.monitoring.models.Metric",
+          "name": "response.time",
+          "id": 11
+        },
+        "use_label": false,
+        "use_ows_service": false,
+        "field_option": "max_value",
+        "use_service": false,
+        "notification_check": {
+          "class": "geonode.contrib.monitoring.models.NotificationCheck",
+          "name": "geonode is not working",
+          "id": 2
+        },
+        "field_name": "response.time.max_value",
+        "id": 5
+      }
+    ],
+    "form": "<tr><th><label for=\"id_emails\">Emails:</label></th><td><textarea cols=\"40\" id=\"id_emails\" name=\"emails\" rows=\"10\">\r\n</textarea></td></tr>\n<tr><th><label for=\"id_request.count.min_value\">Request.count.min value:</label></th><td><input id=\"id_request.count.min_value\" max=\"10\" min=\"0\" name=\"request.count.min_value\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_request.count.max_timeout\">Request.count.max timeout:</label></th><td><input id=\"id_request.count.max_timeout\" min=\"60\" name=\"request.count.max_timeout\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_response.time.max_value\">Response.time.max value:</label></th><td><input id=\"id_response.time.max_value\" min=\"500\" name=\"response.time.max_value\" step=\"0.01\" type=\"number\" /></td></tr>",
+    "notification": {
+      "grace_period": {
+        "seconds": 600,
+        "class": "datetime.timedelta"
+      },
+      "last_send": null,
+      "description": "detects when requests are not handled",
+      "user_threshold": {
+        "3": {
+          "max": 10,
+          "metric": "request.count",
+          "steps": null,
+          "description": "Number of handled requests is lower than",
+          "min": 0
+        },
+        "4": {
+          "max": null,
+          "metric": "request.count",
+          "steps": null,
+          "description": "No response for at least",
+          "min": 60
+        },
+        "5": {
+          "max": null,
+          "metric": "response.time",
+          "steps": null,
+          "description": "Response time is higher than",
+          "min": 500
+        }
+      },
+      "id": 2,
+      "name": "geonode is not working"
+    }
+  },
+  "success": true
+}
+```
+
+Returned keys in ``data`` element:
+ * ``fields`` - list of form fields, including detailed per-resource configuration flags
+ * ``form`` - rendered user form, which can be displayed
+ * ``notification`` - serialized notification object with ``user_thresholds`` list (this is a base to create ``fields`` objects)
+
+Frontend should use either ``fields`` (and create whole form in client-side) or ``form`` (just put value as html node) values, and submit it to the same url.
