@@ -7,21 +7,21 @@
 
  Notification mechanism is composed of several classes, responsible for different aspects:
 
- * High-level configuration: ``NotificationCheck``:
+ * High-level configuration: `NotificationCheck`:
   
-  Keeps general description, list of metric check definition, send grace period configuration and last send marker, list of users to which notification should be delivered (in helper table, ``NotificationReceiver`` class).
+  Keeps general description, list of metric check definition, send grace period configuration and last send marker, list of users to which notification should be delivered (in helper table, `NotificationReceiver` class).
 
- * Per-metric definition: ``MetricNotificationDefinition``:
+ * Per-metric definition: `MetricNotificationDefinition`:
   
-  Keeps per-metric-per-check configuration: name of metric, min, max values allowed for user, check type (if value should be below or above given threshold, or should last read be not older than specific period from metric check), additional scope for check (resource, label, ows service - this part is partially implemented). Definition object is created from ``NotificationCheck.user_tresholds`` data, and is used to generate validation form. Note, that one ``NotificationCheck`` can have several definition items, for set of different metrics. Definition rows are created when ``NotificationCheck`` is created, or updated.
+  Keeps per-metric-per-check configuration: name of metric, min, max values allowed for user, check type (if value should be below or above given threshold, or should last read be not older than specific period from metric check), additional scope for check (resource, label, ows service - this part is partially implemented). Definition object is created from `NotificationCheck.user_tresholds` data, and is used to generate validation form. Note, that one `NotificationCheck` can have several definition items, for set of different metrics. Definition rows are created when `NotificationCheck` is created, or updated.
 
- * Per-metric check configuration: ``MetricNotificationCheck``
+ * Per-metric check configuration: `MetricNotificationCheck`
 
  Keeps per-metric-per-check configuration: metric and threshold values. It is created after user submits configuration form for specific notification.
 
 ## Workflow
 
- Notifications are checked after each collection/processing period in collection script, by calling ``CollectorAPI.emit_notifications(for_timestamp)``. This will do following:
+ Notifications are checked after each collection/processing period in collection script, by calling `CollectorAPI.emit_notifications(for_timestamp)`. This will do following:
  
  * get all notifications,
  * for each notification, will get all notification checks
@@ -29,119 +29,105 @@
  * each check can raise exception, which will be captured in caller, and for each notification, list of errors will be returned
  * based on list of notifications and errors, alerts will be generated and send to users, unless last delivery was before grace period is finished.
 
- Additionally, notifications expose ``/monitoring/api/status/`` [status endpoint](#StatusAPI), which will show errors detected at the moment of request.
+ Additionally, notifications expose `/monitoring/api/status/` [status endpoint](#StatusAPI), which will show errors detected at the moment of request.
 
 # Web API
 
-## Notification creation
 
-This form data allows to create new notification:
+## Status API
 
+ Status endpoint presents current state of error checking performed by notifications. Frontend can make requests periodically to this endpoint. There is no history view for status at the moment.
+ Status response is wrapped with standard response envelope. Non-error response will have `status` key set to `ok` and `success` to `true`, otherwise `errors` will be not empty.
+
+ No errors response:
+ 
 ```
-POST /monitoring/api/notifications/config/
+GET /monitoring/api/status/
 
-name=Name of notification (geonode doesn't work)
-description=This will check if geonode is serving any data
-emails=
-user_thresholds=
+{"status": "ok",
+ "data": [],
+ "success": true}
 ```
 
-Payload elements:
- * ``name``, ``description`` are values visible for user
- * ``emails`` is a list of emails, however, it is encoded to a string, where each email is in new line:
-   ```
-   email1@test.com
-   email2@test.com
-   ```
- * ``user_thresholds`` is a json encoded list of per-metric-per-check configurations. Each element of list should be a 10-elemnt list, containing:
-   * name of metric
-   * field check option (one of three values: ``min_value``, ``max_value`` or ``max_timeout``)
-   * flag, if metric check can use service
-   * flag, if metric check can use resource
-   * flag, if metric check can use label
-   * flag, if metric check can use ows service
-   * minimum value for user input (no minimum check if None)
-   * maximum value for user input (no maximum check if None)
-   * steps count is a number of steps to generate for user input, so user can select value from select list instead of typing. This will have effect only if both min and max values are also provided
-   Sample payload for ``user_thresholds``:
-    ```
-        [('request.count', 'min_value', False, False, False, False, 0, 100, None, "Min number of request"),
-         ('request.count', 'max_value', False, False, False, False, 1000, None, None, "Max number of request"),
-        ]
-    ```
-
-Response is a serialized ``NotificationCheck`` wrapped with standard response envelope (status, errors etc). Actual data is in ``data`` key. If processing failed, for example because of form validation errors, response will be non-200 OK, and ``errors`` key will be populated.
+Response with errors reported:
 
 ```
 {
   "status": "ok",
-  "errors": {},
-  "data": {
-    "grace_period": {
-      "seconds": 600,
-      "class": "datetime.timedelta"
-    },
-    "last_send": null,
-    "description": "more test",
-    "user_threshold": {
-      "request.count.max_value": {
-        "max": 100,
-        "metric": "request.count",
-        "steps": null,
-        "description": "Min number of request",
-        "min": 0
-      },
-      "request.count.min_value": {
-        "max": null,
-        "metric": "request.count",
-        "steps": null,
-        "description": "Max number of request",
-        "min": 1000
+  "data": [
+    {
+      "problems": [
+        {
+          "threshold_value": "2017-08-29T10:45:26.142",
+          "message": "Value collected too far in the past",
+          "name": "request.count",
+          "offending_value": "2017-08-25T16:41:00"
+        }
+      ],
+      "check": {
+        "grace_period": {
+          "seconds": 600,
+          "class": "datetime.timedelta"
+        },
+        "last_send": null,
+        "description": "detects when requests are not handled",
+        "user_threshold": {
+          "3": {
+            "max": 10,
+            "metric": "request.count",
+            "steps": null,
+            "description": "Number of handled requests is lower than",
+            "min": 0
+          },
+          "4": {
+            "max": null,
+            "metric": "request.count",
+            "steps": null,
+            "description": "No response for at least",
+            "min": 60
+          },
+          "5": {
+            "max": null,
+            "metric": "response.time",
+            "steps": null,
+            "description": "Response time is higher than",
+            "min": 500
+          }
+        },
+        "id": 2,
+        "name": "geonode is not working"
       }
-    },
-    "id": 257,
-    "name": "test"
-  },
+    }
+  ],
   "success": true
 }
-```
-
-## Notification edition (by user)
-
-Notification edition is a bit different in syntax than creation. This is due that edition 
 
 ```
-POST /monitoring/api/notifications/config/{{notification_check_id}}/
 
-request.count.max_value=val
-description=more tesddddt
-request.count.min_value=1
-name=new name
-emails=list of emails
-```
-Response:
-
-```
-```
-
-
+Response with reported errors contains list of check elements in `data` element. Each check element contains:
+ * `check` - serialized `NotificationCheck` object, which was used
+ * `problems` - list of metric checks that failed. Each element contains name of metric, error message, measured and threshold value.
+ 
 ## Notification list
 
 This call will return list of available notifications:
 
 ```
-GET /monitoring/api/notifications/config/
+GET /monitoring/api/notifications/
 
 
 {"status": "ok", 
- "notifications": [ {"url": "/monitoring/api/notifications/config/2/", 
+ "data": [ {"url": "/monitoring/api/notifications/config/2/", 
                      "description": "detects when requests are not handled", 
                      "id": 2, 
                      "name": "geonode is not working"}],
  "errors": {},
- "data": {"key": "notifications"}, 
  "success": true}
 ```
+
+Response will contain list of notifications summary in `data` key. Each element will have:
+ * `name`, `description` and `id` of notification
+ * `url` to notification details
 
 ## Notification details
 
@@ -210,7 +196,7 @@ GET /monitoring/api/notifications/config/{{notification_id}}/
         "notification_check": {
           "class": "geonode.contrib.monitoring.models.NotificationCheck",
           "name": "geonode is not working",
-          "id": 2
+         7 "id": 2
         },
         "field_name": "response.time.max_value",
         "id": 5
@@ -255,9 +241,101 @@ GET /monitoring/api/notifications/config/{{notification_id}}/
 }
 ```
 
-Returned keys in ``data`` element:
- * ``fields`` - list of form fields, including detailed per-resource configuration flags
- * ``form`` - rendered user form, which can be displayed
- * ``notification`` - serialized notification object with ``user_thresholds`` list (this is a base to create ``fields`` objects)
+Returned keys in `data` element:
+ * `fields` - list of form fields, including detailed per-resource configuration flags
+ * `form` - rendered user form, which can be displayed
+ * `notification` - serialized notification object with `user_thresholds` list (this is a base to create `fields` objects)
 
-Frontend should use either ``fields`` (and create whole form in client-side) or ``form`` (just put value as html node) values, and submit it to the same url.
+Frontend should use either `fields` (and create whole form in client-side) or `form` (just put value as html node) values, and submit it to the same url.
+
+
+## Notification edition (by user)
+
+Notification edition is a bit different in syntax than creation. This is due that edition 
+
+```
+POST /monitoring/api/notifications/config/{{notification_check_id}}/
+
+request.count.max_value=val
+description=more tesddddt
+request.count.min_value=1
+name=new name
+emails=list of emails
+```
+Response:
+
+```
+```
+
+## Notification creation
+
+This form data allows to create new notification:
+
+```
+POST /monitoring/api/notifications/
+
+name=Name of notification (geonode doesn't work)
+description=This will check if geonode is serving any data
+emails=
+user_thresholds=
+```
+
+Payload elements:
+ * `name`, `description` are values visible for user
+ * `emails` is a list of emails, however, it is encoded to a string, where each email is in new line:
+   ```
+   email1@test.com
+   email2@test.com
+   ```
+ * `user_thresholds` is a json encoded list of per-metric-per-check configurations. Each element of list should be a 10-elemnt list, containing:
+   * name of metric
+   * field check option (one of three values: `min_value`, `max_value` or `max_timeout`)
+   * flag, if metric check can use service
+   * flag, if metric check can use resource
+   * flag, if metric check can use label
+   * flag, if metric check can use ows service
+   * minimum value for user input (no minimum check if None)
+   * maximum value for user input (no maximum check if None)
+   * steps count is a number of steps to generate for user input, so user can select value from select list instead of typing. This will have effect only if both min and max values are also provided
+   Sample payload for `user_thresholds`:
+    ```
+        [('request.count', 'min_value', False, False, False, False, 0, 100, None, "Min number of request"),
+         ('request.count', 'max_value', False, False, False, False, 1000, None, None, "Max number of request"),
+        ]
+    ```
+
+Response is a serialized `NotificationCheck` wrapped with standard response envelope (status, errors etc). Actual data is in `data` key. If processing failed, for example because of form validation errors, response will be non-200 OK, and `errors` key will be populated.
+
+```
+{
+  "status": "ok",
+  "errors": {},
+  "data": {
+    "grace_period": {
+      "seconds": 600,
+      "class": "datetime.timedelta"
+    },
+    "last_send": null,
+    "description": "more test",
+    "user_threshold": {
+      "request.count.max_value": {
+        "max": 100,
+        "metric": "request.count",
+        "steps": null,
+        "description": "Min number of request",
+        "min": 0
+      },
+      "request.count.min_value": {
+        "max": null,
+        "metric": "request.count",
+        "steps": null,
+        "description": "Max number of request",
+        "min": 1000
+      }
+    },
+    "id": 257,
+    "name": "test"
+  },
+  "success": true
+}
+```
