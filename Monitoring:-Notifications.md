@@ -61,6 +61,7 @@ Response with errors reported:
           "threshold_value": "2017-08-29T10:45:26.142",
           "message": "Value collected too far in the past",
           "name": "request.count",
+          "severity": "warning",
           "offending_value": "2017-08-25T16:41:00"
         }
       ],
@@ -71,6 +72,7 @@ Response with errors reported:
         },
         "last_send": null,
         "description": "detects when requests are not handled",
+        "severity": "warning",
         "user_threshold": {
           "3": {
             "max": 10,
@@ -106,8 +108,12 @@ Response with errors reported:
 
 Response with reported errors contains list of check elements in `data` element. Each check element contains:
  * `check` - serialized `NotificationCheck` object, which was used
- * `problems` - list of metric checks that failed. Each element contains name of metric, error message, measured and threshold value.
- 
+ * `problems` - list of metric checks that failed. Each element contains name of metric, severity, error message, measured and threshold value.
+
+### Severity
+
+Severity is a textual description of potential impact of error. There are three values: `warning`, `error` and `fatal`. 
+
 ## Notification list
 
 This call will return list of available notifications:
@@ -119,6 +125,7 @@ GET /monitoring/api/notifications/
 {"status": "ok", 
  "data": [ {"url": "/monitoring/api/notifications/config/2/", 
                      "description": "detects when requests are not handled", 
+                     "severity": "warning",
                      "id": 2, 
                      "name": "geonode is not working"}],
  "errors": {},
@@ -209,6 +216,7 @@ GET /monitoring/api/notifications/config/{{notification_id}}/
         "class": "datetime.timedelta"
       },
       "last_send": null,
+      "severity": "error",
       "description": "detects when requests are not handled",
       "user_threshold": {
         "3": {
@@ -260,6 +268,7 @@ request.count.max_value=val
 description=more tesddddt
 request.count.min_value=1
 name=new name
+severity=error
 emails=list of emails
 ```
 
@@ -276,6 +285,7 @@ Response contains serialized `NotificationCheck` in `data` element, if no errors
     },
     "last_send": null,
     "description": "more test",
+    "severity": "error",
     "user_threshold": {
       "request.count.max_value": {
         "max": null,
@@ -330,10 +340,12 @@ name=Name of notification (geonode doesn't work)
 description=This will check if geonode is serving any data
 emails=
 user_thresholds=
+severity=
 ```
 
 Payload elements:
  * `name`, `description` are values visible for user
+ * `severity` severity value
  * `emails` is a list of emails, however, it is encoded to a string, where each email is in new line:
    ```
    email1@test.com
