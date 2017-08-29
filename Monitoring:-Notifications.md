@@ -251,7 +251,7 @@ Frontend should use either `fields` (and create whole form in client-side) or `f
 
 ## Notification edition (by user)
 
-Notification edition is a bit different in syntax than creation. This is due that edition 
+Following API call allows user to configure notification by setting receivers and adjust threshold values for checks:
 
 ```
 POST /monitoring/api/notifications/config/{{notification_check_id}}/
@@ -321,7 +321,7 @@ Error (non-200) response will have `errors` key populated:
 
 ## Notification creation
 
-This form data allows to create new notification:
+This API call allows to create new notification, it's different in form layout from edition:
 
 ```
 POST /monitoring/api/notifications/
