@@ -262,9 +262,61 @@ request.count.min_value=1
 name=new name
 emails=list of emails
 ```
-Response:
+
+Response contains serialized `NotificationCheck` in `data` element, if no errors were captured during form processing:
 
 ```
+{
+  "status": "ok",
+  "errors": {},
+  "data": {
+    "grace_period": {
+      "seconds": 600,
+      "class": "datetime.timedelta"
+    },
+    "last_send": null,
+    "description": "more test",
+    "user_threshold": {
+      "request.count.max_value": {
+        "max": null,
+        "metric": "request.count",
+        "steps": null,
+        "description": "Max number of request",
+        "min": 1000
+      },
+      "request.count.min_value": {
+        "max": 100,
+        "metric": "request.count",
+        "steps": null,
+        "description": "Min number of request",
+        "min": 0
+      }
+    },
+    "id": 293,
+    "name": "test"
+  },
+  "success": true
+}
+```
+Error (non-200) response will have `errors` key populated:
+
+```
+{
+  "status": "error",
+  "errors": {
+    "user_threshold": [
+      "This field is required."
+    ],
+    "name": [
+      "This field is required."
+    ],
+    "description": [
+      "This field is required."
+    ]
+  },
+  "data": [],
+  "success": false
+}
 ```
 
 ## Notification creation
