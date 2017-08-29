@@ -29,7 +29,7 @@
  * each check can raise exception, which will be captured in caller, and for each notification, list of errors will be returned
  * based on list of notifications and errors, alerts will be generated and send to users, unless last delivery was before grace period is finished.
 
- Additionally, notifications expose `/monitoring/api/status/` [status endpoint](#Status API), which will show errors detected at the moment of request.
+ Additionally, notifications expose `/monitoring/api/status/` [status endpoint](#status-api), which will show errors detected at the moment of request.
 
 # Web API
 
