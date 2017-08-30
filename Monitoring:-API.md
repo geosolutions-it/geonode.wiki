@@ -639,3 +639,13 @@ Details contain:
    * ``request`` details on request received
    * ``response`` details on response send back
    * ``resources`` list of resources affected
+
+### Autoconfiguration
+
+Autoconfiguration endpoint allows to perform monitoring configuration based on ``settings`` values. This API endpoint is available to superusers/staff only. Response is wrapped with standard envelope.
+
+```
+POST /monitoring/api/autoconfigure/
+
+{"status": "ok", "success": true, "errors": {}}
+```
