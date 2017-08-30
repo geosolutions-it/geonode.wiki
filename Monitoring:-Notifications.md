@@ -254,7 +254,7 @@ Returned keys in `data` element:
  * `form` - rendered user form, which can be displayed
  * `notification` - serialized notification object with `user_thresholds` list (this is a base to create `fields` objects)
 
-Frontend should use either `fields` (and create whole form in client-side) or `form` (just put value as html node) values, and submit it to the same url.
+Frontend should use either `fields` (and create whole form in client-side) or `form` (just put value as html node) values, and submit it to the same url. Form fields created from `fields` list should use `field_name` as field name in form.
 
 
 ## Notification edition (by user)
