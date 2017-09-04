@@ -151,96 +151,182 @@ GET /monitoring/api/notifications/config/{{notification_id}}/
       {
         "use_resource": false,
         "description": "Number of handled requests is lower than",
+        "min": null,
+        "max_value": "10.0000",
         "metric": {
           "class": "geonode.contrib.monitoring.models.Metric",
           "name": "request.count",
           "id": 2
         },
+        "min_value": "0.0000",
         "use_label": false,
+        "steps_calculated": [
+          "0.0000",
+          "3.33",
+          "6.67",
+          "10.0"
+        ],
         "use_ows_service": false,
         "field_option": "min_value",
         "use_service": false,
+        "max": null,
+        "current_value": null,
+        "steps": 3,
         "notification_check": {
           "class": "geonode.contrib.monitoring.models.NotificationCheck",
           "name": "geonode is not working",
           "id": 2
         },
         "field_name": "request.count.min_value",
-        "id": 3
+        "id": 3,
+        "unit": ""
       },
       {
         "use_resource": false,
         "description": "No response for at least",
+        "min": null,
+        "max_value": null,
         "metric": {
           "class": "geonode.contrib.monitoring.models.Metric",
           "name": "request.count",
           "id": 2
         },
+        "min_value": "60.0000",
         "use_label": false,
+        "steps_calculated": null,
         "use_ows_service": false,
         "field_option": "max_timeout",
         "use_service": false,
+        "max": null,
+        "current_value": null,
+        "steps": null,
         "notification_check": {
           "class": "geonode.contrib.monitoring.models.NotificationCheck",
           "name": "geonode is not working",
           "id": 2
         },
         "field_name": "request.count.max_timeout",
-        "id": 4
+        "id": 4,
+        "unit": ""
       },
       {
         "use_resource": false,
         "description": "Response time is higher than",
+        "min": null,
+        "max_value": null,
         "metric": {
           "class": "geonode.contrib.monitoring.models.Metric",
           "name": "response.time",
           "id": 11
         },
+        "min_value": "500.0000",
         "use_label": false,
+        "steps_calculated": null,
         "use_ows_service": false,
         "field_option": "max_value",
         "use_service": false,
+        "max": null,
+        "current_value": null,
+        "steps": null,
         "notification_check": {
           "class": "geonode.contrib.monitoring.models.NotificationCheck",
           "name": "geonode is not working",
-         7 "id": 2
+          "id": 2
         },
         "field_name": "response.time.max_value",
-        "id": 5
+        "id": 5,
+        "unit": "s"
+      },
+      {
+        "use_resource": false,
+        "description": "dsfdsf",
+        "min": null,
+        "max_value": null,
+        "metric": {
+          "class": "geonode.contrib.monitoring.models.Metric",
+          "name": "response.time",
+          "id": 11
+        },
+        "min_value": null,
+        "use_label": false,
+        "steps_calculated": null,
+        "use_ows_service": false,
+        "field_option": "min_value",
+        "use_service": false,
+        "max": null,
+        "current_value": null,
+        "steps": null,
+        "notification_check": {
+          "class": "geonode.contrib.monitoring.models.NotificationCheck",
+          "name": "geonode is not working",
+          "id": 2
+        },
+        "field_name": "response.time.min_value",
+        "id": 6,
+        "unit": "s"
+      },
+      {
+        "use_resource": false,
+        "description": "Incoming traffic should be higher than",
+        "min": null,
+        "max_value": null,
+        "metric": {
+          "class": "geonode.contrib.monitoring.models.Metric",
+          "name": "network.in.rate",
+          "id": 34
+        },
+        "min_value": null,
+        "use_label": false,
+        "steps_calculated": null,
+        "use_ows_service": false,
+        "field_option": "min_value",
+        "use_service": false,
+        "max": null,
+        "current_value": null,
+        "steps": null,
+        "notification_check": {
+          "class": "geonode.contrib.monitoring.models.NotificationCheck",
+          "name": "geonode is not working",
+          "id": 2
+        },
+        "field_name": "network.in.rate.min_value",
+        "id": 7,
+        "unit": "B/s"
       }
     ],
-    "form": "<tr><th><label for=\"id_emails\">Emails:</label></th><td><textarea cols=\"40\" id=\"id_emails\" name=\"emails\" rows=\"10\">\r\n</textarea></td></tr>\n<tr><th><label for=\"id_request.count.min_value\">Request.count.min value:</label></th><td><input id=\"id_request.count.min_value\" max=\"10\" min=\"0\" name=\"request.count.min_value\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_request.count.max_timeout\">Request.count.max timeout:</label></th><td><input id=\"id_request.count.max_timeout\" min=\"60\" name=\"request.count.max_timeout\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_response.time.max_value\">Response.time.max value:</label></th><td><input id=\"id_response.time.max_value\" min=\"500\" name=\"response.time.max_value\" step=\"0.01\" type=\"number\" /></td></tr>",
+    "form": "<tr><th><label for=\"id_emails\">Emails:</label></th><td><textarea cols=\"40\" id=\"id_emails\" name=\"emails\" rows=\"10\">\r\n\nad@m.in</textarea></td></tr>\n<tr><th><label for=\"id_severity\">Severity:</label></th><td><select id=\"id_severity\" name=\"severity\">\n<option value=\"warning\">Warning</option>\n<option value=\"error\" selected=\"selected\">Error</option>\n<option value=\"fatal\">Fatal</option>\n</select></td></tr>\n<tr><th><label for=\"id_active\">Active:</label></th><td><input checked=\"checked\" id=\"id_active\" name=\"active\" type=\"checkbox\" /></td></tr>\n<tr><th><label for=\"id_grace_period\">Grace period:</label></th><td><input id=\"id_grace_period\" name=\"grace_period\" type=\"text\" value=\"00:01:00\" /></td></tr>\n<tr><th><label for=\"id_request.count.min_value\">Request.count.min value:</label></th><td><select id=\"id_request.count.min_value\" name=\"request.count.min_value\">\n<option value=\"0.0000\">0.0000</option>\n<option value=\"3.33\">3.33</option>\n<option value=\"6.67\">6.67</option>\n<option value=\"10.0\">10.0</option>\n</select></td></tr>\n<tr><th><label for=\"id_request.count.max_timeout\">Request.count.max timeout:</label></th><td><input id=\"id_request.count.max_timeout\" min=\"60.0000\" name=\"request.count.max_timeout\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_response.time.max_value\">Response.time.max value:</label></th><td><input id=\"id_response.time.max_value\" min=\"500.0000\" name=\"response.time.max_value\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_response.time.min_value\">Response.time.min value:</label></th><td><input id=\"id_response.time.min_value\" name=\"response.time.min_value\" step=\"0.01\" type=\"number\" /></td></tr>\n<tr><th><label for=\"id_network.in.rate.min_value\">Network.in.rate.min value:</label></th><td><input id=\"id_network.in.rate.min_value\" name=\"network.in.rate.min_value\" step=\"0.01\" type=\"number\" /></td></tr>",
     "notification": {
       "grace_period": {
-        "seconds": 600,
+        "seconds": 60,
         "class": "datetime.timedelta"
       },
-      "last_send": null,
-      "severity": "error",
+      "last_send": "2017-09-04T13:13:15.203",
       "description": "detects when requests are not handled",
+      "severity": "error",
       "user_threshold": {
-        "3": {
-          "max": 10,
-          "metric": "request.count",
-          "steps": null,
-          "description": "Number of handled requests is lower than",
-          "min": 0
-        },
-        "4": {
+        "request.count.max_timeout": {
           "max": null,
           "metric": "request.count",
           "steps": null,
           "description": "No response for at least",
           "min": 60
         },
-        "5": {
+        "response.time.max_value": {
           "max": null,
           "metric": "response.time",
           "steps": null,
           "description": "Response time is higher than",
           "min": 500
+        },
+        "request.count.min_value": {
+          "max": 10,
+          "metric": "request.count",
+          "steps": 3,
+          "description": "Number of handled requests is lower than",
+          "min": 0
         }
       },
+      "active": true,
       "id": 2,
       "name": "geonode is not working"
     }
