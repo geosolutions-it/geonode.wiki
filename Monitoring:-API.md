@@ -509,13 +509,162 @@ Metric data item is build as following structure:
 
 
 Metric data can be filtered with following params:
- * ``valid_from`` timestamp (date or date + time) meaning that data should be newer than this timestamp
- * ``valid_to`` timestamp (date or date + time) meaning that data should be older than this timestamp
- * ``interval`` data aggregation interval, in seconds. See below notes about intervals and timestamps alignment
- * ``label`` label value only for which data should be returned (see [Labels](#Labels))
- * ``resource`` id of resource (see [Resources](#Resources)) for which data should be returned
- * ``service`` name of service (see [Services](#Services)) for which data should be returned
- * ``ows_service`` name of service (see [OWS Services](#OWS Service)) for which data should be returned
+ * `valid_from` timestamp (date or date + time) meaning that data should be newer than this timestamp
+ * `valid_to` timestamp (date or date + time) meaning that data should be older than this timestamp
+ * `interval` data aggregation interval, in seconds. See below notes about intervals and timestamps alignment
+ * `label` label value only for which data should be returned (see [Labels](#Labels))
+ * `resource` id of resource (see [Resources](#Resources)) for which data should be returned
+ * `service` name of service (see [Services](#Services)) for which data should be returned
+ * `ows_service` name of service (see [OWS Services](#OWS Service)) for which data should be returned
+ 
+Additionally, in some cases client application may want to receive list of data points in one period for several resources (typical usage scenario: list top-most requested layers). In such case, metric data should be queried also with following params:
+ * `group_by` - name of object which should be used for grouping. At the moment, only `resource` is available and handled.
+ * `resource_type` name of resource type to filter by. For scenario above, `layer` can be used, so all non-layer resource types (documents, maps) will not be included.
+ 
+Returned metric data items will have additional `resource` key, which will hold dictionary with keys `name` and `type`. Sample response:
+
+```
+{
+  "data": {
+    "input_valid_from": "2017-09-01T00:00:00",
+    "input_valid_to": "2017-09-08T13:50:34.024",
+    "data": [
+      {
+        "valid_from": "2017-09-01T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-02T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-02T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-03T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-03T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-04T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-04T00:00:00",
+        "data": [
+          {
+            "resource": {
+              "type": "layer",
+              "name": "nurc:Arc_Sample"
+            },
+            "samples_count": 300,
+            "val": "300.0000",
+            "min": "100.0000",
+            "max": "100.0000",
+            "sum": "300.0000",
+            "label": "count",
+            "metric_count": 3,
+            "id": 10
+          },
+          {
+            "resource": {
+              "type": "layer",
+              "name": "sde:HYP_HR_SR_OB_DR"
+            },
+            "samples_count": 72,
+            "val": "72.0000",
+            "min": "24.0000",
+            "max": "24.0000",
+            "sum": "72.0000",
+            "label": "count",
+            "metric_count": 3,
+            "id": 25
+          }
+        ],
+        "valid_to": "2017-09-05T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-05T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-06T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-06T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-07T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-07T00:00:00",
+        "data": [],
+        "valid_to": "2017-09-08T00:00:00"
+      },
+      {
+        "valid_from": "2017-09-08T00:00:00",
+        "data": [
+          {
+            "resource": {
+              "type": "layer",
+              "name": "nurc:Arc_Sample"
+            },
+            "samples_count": 210,
+            "val": "210.0000",
+            "min": "70.0000",
+            "max": "70.0000",
+            "sum": "210.0000",
+            "label": "count",
+            "metric_count": 3,
+            "id": 10
+          },
+          {
+            "resource": {
+              "type": "layer",
+              "name": "geosolutions:NaturalEarth"
+            },
+            "samples_count": 48,
+            "val": "48.0000",
+            "min": "8.0000",
+            "max": "8.0000",
+            "sum": "48.0000",
+            "label": "count",
+            "metric_count": 6,
+            "id": 28
+          },
+          {
+            "resource": {
+              "type": "layer",
+              "name": "topp:states"
+            },
+            "samples_count": 24,
+            "val": "24.0000",
+            "min": "1.0000",
+            "max": "3.0000",
+            "sum": "24.0000",
+            "label": "count",
+            "metric_count": 13,
+            "id": 2
+          },
+          {
+            "resource": {
+              "type": "layer",
+              "name": "lhtac:county"
+            },
+            "samples_count": 3,
+            "val": "3.0000",
+            "min": "1.0000",
+            "max": "1.0000",
+            "sum": "3.0000",
+            "label": "count",
+            "metric_count": 3,
+            "id": 29
+          }
+        ],
+        "valid_to": "2017-09-09T00:00:00"
+      }
+    ],
+    "metric": "request.count",
+    "interval": 86400,
+    "type": "count",
+    "axis_label": "Count",
+    "label": null
+  }
+}
+```
+ 
 
 ##### Timestamps alignment
 
