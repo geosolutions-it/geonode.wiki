@@ -517,6 +517,8 @@ Metric data can be filtered with following params:
  * `service` name of service (see [Services](#Services)) for which data should be returned
  * `ows_service` name of service (see [OWS Services](#OWS Service)) for which data should be returned
  
+#### grouping metric data
+
 Additionally, in some cases client application may want to receive list of data points in one period for several resources (typical usage scenario: list top-most requested layers). In such case, metric data should be queried also with following params:
  * `group_by` - name of object which should be used for grouping. At the moment, only `resource` is available and handled.
  * `resource_type` name of resource type to filter by. For scenario above, `layer` can be used, so all non-layer resource types (documents, maps) will not be included.
