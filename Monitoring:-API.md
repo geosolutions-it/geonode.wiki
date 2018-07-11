@@ -8,7 +8,7 @@ Geonode monitoring is an optional infrastructure for monitoring resource usage i
 
 Monitoring API exposes various data to monitoring client. 
 
-API root URL is ``/monitoring/``, each path in this documentation is relative to that root.
+API root URL is `/monitoring/`, each path in this documentation is relative to that root.
 
 ### Valid from/valid to
 
@@ -16,7 +16,7 @@ Monitoring collects data periodically, in fixed periods (usually 1 minute). Each
 
 #### Host
 
-Host is a physical or virtualized instance, on which specific service (GeoNode or GeoServer) is running. This entity is not monitored, but it's used to group services by their deployment location. Hosts list is available in API in ``/api/hosts/`` endpoint:
+Host is a physical or virtualized instance, on which specific service (GeoNode or GeoServer) is running. This entity is not monitored, but it's used to group services by their deployment location. Hosts list is available in API in `/api/hosts/` endpoint:
 
 ```
 GET /monitoring/api/hosts/
@@ -35,7 +35,7 @@ While host is not monitored directly, some service types (and services of those 
 
 #### Service
 
-Service is a name of monitored service. Services are configurable from admin interface, and exposed in API in ``/api/services/``:
+Service is a name of monitored service. Services are configurable from admin interface, and exposed in API in `/api/services/`:
 
 ```
 GET /monitoring/api/services/
@@ -71,22 +71,22 @@ GET /monitoring/api/services/
 ```
 
  Each service is described by properties:
- * ``name`` - unique name of service
- * ``type`` - service type name
- * ``host`` - host on which service is running
- * ``id`` - object id
- * ``last_check`` - timestamp with last check (data collection) on that service
- * ``check_interval`` - interval in seconds, how often data should be collected from this service.
+ * `name` - unique name of service
+ * `type` - service type name
+ * `host` - host on which service is running
+ * `id` - object id
+ * `last_check` - timestamp with last check (data collection) on that service
+ * `check_interval` - interval in seconds, how often data should be collected from this service.
 
 
 #### Service type
 
 Service type describes kind of services to which it's assigned. There are several service types available:
 
- * ``geonode`` - service is a GeoNode instance
- * ``geoserver`` - service is a GeoServer instance
- * ``hostgeonode`` - service is not an application, service is underlying host measured with GeoNode (see [Host](#Host))
- * ``hostserver`` - service is not an application, service is underlying host measured with GeoServer (see [Host](#Host))
+ * `geonode` - service is a GeoNode instance
+ * `geoserver` - service is a GeoServer instance
+ * `hostgeonode` - service is not an application, service is underlying host measured with GeoNode (see [Host](#host))
+ * `hostserver` - service is not an application, service is underlying host measured with GeoServer (see [Host](#host))
 
 #### Resource
 
@@ -97,7 +97,7 @@ Resource is an object that can be served by GeoNode or GeoServer. There are seve
 
 Resource can be served from either GeoNode or GeoServer. We don't check if specific resource actually exists, just keep list of items used and recorded for monitoring. Also, it won't show renames/copies/moves of the same resource. 
 
-Resources list is available in ``/api/resources/`` endpoint:
+Resources list is available in `/api/resources/` endpoint:
 
 ```
 GET /monitoring/api/resources/
@@ -128,14 +128,15 @@ GET /monitoring/api/resources/
 ```
 
 Resource is described with following attributes:
- * ``id`` - numeric id of resource record in monitoring
- * ``type`` - type of resource
- * ``name`` - name of resource.
+ * `id` - numeric id of resource record in monitoring
+ * `type` - type of resource
+ * `name` - name of resource.
 
 Resources list can be filtered with following query sting arguments:
- * ``metric_name`` - name of metric for which resources should be returned
- * ``valid_from`` - list resources that are available since that timestamp
- * ``valid_to`` - list resources that are available until that timestamp
+ * `metric_name` - name of metric for which resources should be returned
+ * `resource_type` - name of type of resource (`layer`, `map`, `document`, `style`, `url`)
+ * `valid_from` - list resources that are available since that timestamp
+ * `valid_to` - list resources that are available until that timestamp
 
 
 Example:
@@ -179,44 +180,80 @@ GET /monitoring/api/resources/?resource_type=layer&metric_name=request.count&val
 }
 ```
 
-#### OWS Service
+#### Event Types
 
-OWS Service describes one of web service standard that are used in GeoNode and GeoServer to serve spatial data. Full list of OWS Services handled is available in ``/api/ows_services/`` endpoint:
+Event Types describe the way resources were used in GeoNode. Resource can be accessed as a regular view (throuhg GeoNode, like `/layers/X` url), or through OWS request. Full list of Event Types handled is available in `/api/event_types/` endpoint:
 
 ```
-GET /monitoring/api/ows_services/
+GET /monitoring/api/event_types/
 
 {
-  "ows_services": [
-    {
-      "name": "TMS"
-    },
-    {
-      "name": "WMS-C"
-    },
-    {
-      "name": "WMTS"
-    },
-    {
-      "name": "WCS"
-    },
-    {
-      "name": "WFS"
-    },
-    {
-      "name": "WMS"
-    },
-    {
-      "name": "WPS"
-    },
-    {
-      "name": "other"
-    },
-    {
-      "name": "all"
-    }
-  ]
-}
+    status: "ok",
+    errors: { },
+    data: {
+        key: "event_types"
+        },
+    event_types: [
+        {
+            name: "all"
+            },
+        {
+            name: "other"
+            },
+        {
+            name: "download"
+            },
+        {
+            name: "view"
+            },
+        {
+            name: "OWS:TMS"
+            },
+        {
+            name: "OWS:WMS-C"
+            },
+        {
+            name: "OWS:WMTS"
+            },
+        {
+            name: "OWS:WCS"
+            },
+        {
+            name: "OWS:WFS"
+            },
+        {
+            name: "OWS:WMS"
+            },
+        {
+            name: "OWS:WPS"
+            },
+        {
+            name: "OWS:ALL"
+            },
+        {
+            name: "create"
+            },
+        {
+            name: "upload"
+            },
+        {
+            name: "change"
+            },
+        {
+            name: "change_metadata"
+            },
+        {
+            name: "view_metadata"
+            },
+        {
+            name: "publish"
+            },
+        {
+            name: "remove"
+            }
+        ],
+        success: true
+        }
 ```
 
 #### Label
@@ -229,7 +266,7 @@ Label is a description of subset of metric data that is not described by resourc
  * response status code
  etc
 
- List of all labels recorded is available in ``/api/labels/`` endpoint:
+ List of all labels recorded is available in `/api/labels/` endpoint:
 
 ```
 GET /monitoring/api/labels/
@@ -266,9 +303,9 @@ GET /monitoring/api/labels/
 ```
 
 Each metric data set will have at least one label attached. List of labels can be filtered with following query sting arguments:
- * ``metric_name`` - name of metric for which labels should be returned
- * ``valid_from`` - list labels that are available since that timestamp
- * ``valid_to`` - list labels that are available until that timestamp
+ * `metric_name` - name of metric for which labels should be returned
+ * `valid_from` - list labels that are available since that timestamp
+ * `valid_to` - list labels that are available until that timestamp
 
 Example:
 
@@ -301,14 +338,14 @@ GET /monitoring/api/labels/?metric_name=request.ua&valid_from=2017-08-05
 #### Metric name
 
 Metric name is a semi-namespace description of what kind of data metric stores. Typical metric names:
-``request.count``
-``request.ip``
-``response.size``
-``response.status``
+`request.count`
+`request.ip`
+`response.size`
+`response.status`
 
 Each service type has a set of metrics available. Application-level services will have different metric set than host-level services. 
 
-Full list of metrics is available in ``/api/metrics/`` endpoint. Returned list is not filterable. Sample response:
+Full list of metrics is available in `/api/metrics/` endpoint. Returned list is not filterable. Sample response:
 
 ```
 GET /monitoring/api/metrics/
@@ -347,20 +384,20 @@ Metrics are grouped by service. Each metric has following structure:
         }
 ```
 where:
- * ``type`` is a metric data type (it can be count, value or rate). This is internal description of how to deal with aggregation of data for metric.
- * ``name`` name of metric
- * ``unit`` suggested Y-axis label, describing data units
+ * `type` is a metric data type (it can be count, value or rate). This is internal description of how to deal with aggregation of data for metric.
+ * `name` name of metric
+ * `unit` suggested Y-axis label, describing data units
 
 #### Metric Data
 
-Core feature of monitoring API is ability to get data for given metric for specified period. Metric value is a data set for fixed period of time, from which data were collected and processed for one specific metric name. Additionally, each metric can have data calculated for specific services, resources, labels and ows_services. Metric data API has several features:
+Core feature of monitoring API is ability to get data for given metric for specified period. Metric value is a data set for fixed period of time, from which data were collected and processed for one specific metric name. Additionally, each metric can have data calculated for specific services, resources, labels and event_types. Metric data API has several features:
  * it can show metric data within specific time frame, down to 1 minute granularity (may be less if collection intervals are lower). 
  * it can show metric data aggregated with custom granularity (for example from last 48 hours with 15 minutes granularity).
- * it can show metric data for whole monitored setup or for specific resource, label (like user agent type), monitored service (just for geonode or just for geoserver), OWS service type. Params can be joined in one query.
+ * it can show metric data for whole monitored setup or for specific resource, label (like user agent type), monitored service (just for geonode or just for geoserver), Event type. Params can be joined in one query.
 
-API endpoint is: ``/api/metric_data/METRIC_NAME/``:
+API endpoint is: `/api/metric_data/METRIC_NAME/`:
 
-Sample request for ``request.ua`` metric in specific time window (between 10am and 2pm of 2017-08-03) and data granularity (1h)
+Sample request for `request.ua` metric in specific time window (between 10am and 2pm of 2017-08-03) and data granularity (1h)
 
 ```
 GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&valid_to=2017-08-03%2014:00:00&interval=3600
@@ -459,12 +496,12 @@ Metric data response is wrapped with following envelope:
 
 where:
 
- * ``input_valid_from`` and ``input_valid_to`` are parsed and aligned timestamps for which data are returned,
- * ``metric`` is metric name for which response is returned,
- * ``interval`` data aggregation interval used, in seconds (if none is provided, 60 seconds are used, unless time window is larger than 24 hours),
- * ``type`` is metric data type, which describes internally how data are aggregated (sum, average or min/max function). 
- * ``axis_label`` is suggested value-axis label to be used in chart
- * ``label`` is metric data label used (no label by default).
+ * `input_valid_from` and `input_valid_to` are parsed and aligned timestamps for which data are returned,
+ * `metric` is metric name for which response is returned,
+ * `interval` data aggregation interval used, in seconds (if none is provided, 60 seconds are used, unless time window is larger than 24 hours),
+ * `type` is metric data type, which describes internally how data are aggregated (sum, average or min/max function). 
+ * `axis_label` is suggested value-axis label to be used in chart
+ * `label` is metric data label used (no label by default).
 
 Metric data item is build as following structure:
 
@@ -497,25 +534,25 @@ Metric data item is build as following structure:
 ```
 
  where:
- * ``valid_from`` and ``valid_to`` are timestamps of data aggregation period
- * ``data`` is a list of value rows. When ``data`` is empty, that means no data were collected for input params.
- * each ``data`` element contains:
+ * `valid_from` and `valid_to` are timestamps of data aggregation period
+ * `data` is a list of value rows. When `data` is empty, that means no data were collected for input params.
+ * each `data` element contains:
 
-   * ``label`` label value associated with metric data value. This can describe user-provided differentiation value (user agent string, request method etc), or, if such value is not in use, default, "count" or "value" label. 
-   * ``val`` is metrid data aggregated value, which should be used by frontend application. For ``request.ua`` this means count of requests for given user agent string, for ``response.time`` that will return average response time.
-   * ``min``, ``max``, ``sum`` are helper statistical values to give insight on data used,
-   * ``samples_count`` is a sum of all samples counts (actual requests) used for this calculation
-   * ``metric_count`` is a number of metric data used to calculate the value.
+   * `label` label value associated with metric data value. This can describe user-provided differentiation value (user agent string, request method etc), or, if such value is not in use, default, "count" or "value" label. 
+   * `val` is metrid data aggregated value, which should be used by frontend application. For `request.ua` this means count of requests for given user agent string, for `response.time` that will return average response time.
+   * `min`, `max`, `sum` are helper statistical values to give insight on data used,
+   * `samples_count` is a sum of all samples counts (actual requests) used for this calculation
+   * `metric_count` is a number of metric data used to calculate the value.
 
 
 Metric data can be filtered with following params:
  * `valid_from` timestamp (date or date + time) meaning that data should be newer than this timestamp
  * `valid_to` timestamp (date or date + time) meaning that data should be older than this timestamp
  * `interval` data aggregation interval, in seconds. See below notes about intervals and timestamps alignment
- * `label` label value only for which data should be returned (see [Labels](#Labels))
- * `resource` id of resource (see [Resources](#Resources)) for which data should be returned
- * `service` name of service (see [Services](#Services)) for which data should be returned
- * `ows_service` name of service (see [OWS Services](#OWS Service)) for which data should be returned
+ * `label` label value only for which data should be returned (see [Labels](#labels))
+ * `resource` id of resource (see [Resources](#resources)) for which data should be returned
+ * `service` name of service (see [Services](#services)) for which data should be returned
+ * `event_type` name of service (see [Event Types](#ows_service)) for which data should be returned
  
 #### grouping metric data
 
@@ -686,7 +723,7 @@ Exceptions are served with separate API endpoints. Those endpoints will return:
  * list of exceptions captured
  * exception details
 
- List of exceptions is available in ``/api/exceptions/`` endpoint:
+ List of exceptions is available in `/api/exceptions/` endpoint:
 
 ```
 GET /monitoring/api/exceptions/
@@ -728,11 +765,11 @@ GET /monitoring/api/exceptions/
 ```
 
 Each exception in list contains:
- * ``error_type`` which is a class of exception
- * ``id`` object id for given exception recorded
- * `` service`` service object, on which exception was recorded
- * ``created`` exception recorded timestamp
- * ``url`` url with exception details
+ * `error_type` which is a class of exception
+ * `id` object id for given exception recorded
+ * ` service` service object, on which exception was recorded
+ * `created` exception recorded timestamp
+ * `url` url with exception details
 
 Exception details:
 
@@ -748,7 +785,7 @@ GET /monitoring/api/exceptions/30/
   "created": "2017-07-24T13:29:28.321",
   "error_type": "exceptions.TypeError",
   "request": {
-    "ows_service": null,
+    "event_type": null,
     "client": {
       "ip": "127.0.0.1",
       "position": {
@@ -779,21 +816,21 @@ GET /monitoring/api/exceptions/30/
 ```
 
 Details contain:
- * ``error_type`` which is a class of exception
- * ``error_message`` message provided with error
- * ``error_data`` is a plain text with stack trace
- * ``service`` service object, on which exception was recorded
- * ``created`` exception recorded timestamp
- * ``request`` information on request associated with this error:
-   * ``ows_service`` name of OWS service associated with request
-   * ``client`` requesting client information
-   * ``request`` details on request received
-   * ``response`` details on response send back
-   * ``resources`` list of resources affected
+ * `error_type` which is a class of exception
+ * `error_message` message provided with error
+ * `error_data` is a plain text with stack trace
+ * `service` service object, on which exception was recorded
+ * `created` exception recorded timestamp
+ * `request` information on request associated with this error:
+   * `event_type` name of Event Type associated with request
+   * `client` requesting client information
+   * `request` details on request received
+   * `response` details on response send back
+   * `resources` list of resources affected
 
 ### Autoconfiguration
 
-Autoconfiguration endpoint allows to perform monitoring configuration based on ``settings`` values. This API endpoint is available to superusers/staff only. Response is wrapped with standard envelope.
+Autoconfiguration endpoint allows to perform monitoring configuration based on `settings` values. This API endpoint is available to superusers/staff only. Response is wrapped with standard envelope.
 
 ```
 POST /monitoring/api/autoconfigure/
