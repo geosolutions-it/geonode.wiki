@@ -20,7 +20,8 @@ Host is a physical or virtualized instance, on which specific service (GeoNode o
 
 ```
 GET /monitoring/api/hosts/
-
+```
+```json
 {
   "hosts": [
     {
@@ -39,7 +40,8 @@ Service is a name of monitored service. Services are configurable from admin int
 
 ```
 GET /monitoring/api/services/
-
+```
+```json
 {
   "services": [
     {
@@ -101,7 +103,8 @@ Resources list is available in `/api/resources/` endpoint:
 
 ```
 GET /monitoring/api/resources/
-
+```
+```json
 {
   "resources": [
     {
@@ -143,7 +146,8 @@ Example:
 
 ```
 GET /monitoring/api/resources/?resource_type=layer&metric_name=request.count&valid_from=2017-08-01
-
+```
+```json
 {
   "resources": [
     {
@@ -186,7 +190,8 @@ Event Types describe the way resources were used in GeoNode. Resource can be acc
 
 ```
 GET /monitoring/api/event_types/
-
+```
+```json
 {
     status: "ok",
     errors: { },
@@ -270,7 +275,8 @@ Label is a description of subset of metric data that is not described by resourc
 
 ```
 GET /monitoring/api/labels/
-
+```
+```json
 {
   "labels": [
     {
@@ -311,7 +317,9 @@ Example:
 
 ```
 GET /monitoring/api/labels/?metric_name=request.ua&valid_from=2017-08-05
+```
 
+```json
 {
   "labels": [
     {
@@ -349,7 +357,9 @@ Full list of metrics is available in `/api/metrics/` endpoint. Returned list is 
 
 ```
 GET /monitoring/api/metrics/
+```
 
+```json
 {
   "metrics": [
     {
@@ -376,7 +386,7 @@ GET /monitoring/api/metrics/
 
 Metrics are grouped by service. Each metric has following structure:
 
-```
+```json
         {
           "type": "count",
           "name": "request.ip",
@@ -401,7 +411,9 @@ Sample request for `request.ua` metric in specific time window (between 10am and
 
 ```
 GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&valid_to=2017-08-03%2014:00:00&interval=3600
+```
 
+```json
 {
   "data": {
     "input_valid_from": "2017-08-03T10:00:00",
@@ -478,8 +490,8 @@ GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&val
 
 Metric data response is wrapped with following envelope:
 
-```
-  "data": {
+```json
+"data": {
     "input_valid_from": "2017-08-03T10:00:00",
     "input_valid_to": "2017-08-03T14:00:00",
     "metric": "request.ua",
@@ -488,9 +500,9 @@ Metric data response is wrapped with following envelope:
     "axis_label": "Count",
     "label": null,
     "data": [
-      ... # actual data
+    ... # actual data
     ],
-  }
+}
 }
 ```
 
@@ -505,32 +517,32 @@ where:
 
 Metric data item is build as following structure:
 
-```
-        {
-        "valid_from": "2017-08-03T13:00:00",
-        "valid_to": "2017-08-03T14:00:00"
-        "data": [
-          {
-            "samples_count": 37,
-            "val": "37.0000",
-            "min": "4.0000",
-            "max": "12.0000",
-            "sum": "37.0000",
-            "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.40 Safari/537.36",
-            "metric_count": 4
-          },
-          {
-            "samples_count": 20,
-            "val": "20.0000",
-            "min": "4.0000",
-            "max": "10.0000",
-            "sum": "20.0000",
-            "label": "Internet Explorer 4.0",
-            "metric_count": 3
-          },
-        ],
-        
-      }
+```json
+{
+    "valid_from": "2017-08-03T13:00:00",
+    "valid_to": "2017-08-03T14:00:00"
+    "data": [
+    {
+        "samples_count": 37,
+        "val": "37.0000",
+        "min": "4.0000",
+        "max": "12.0000",
+        "sum": "37.0000",
+        "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.40 Safari/537.36",
+                                                                                                     "metric_count": 4
+    },
+    {
+        "samples_count": 20,
+        "val": "20.0000",
+        "min": "4.0000",
+        "max": "10.0000",
+        "sum": "20.0000",
+        "label": "Internet Explorer 4.0",
+        "metric_count": 3
+    },
+    ],
+    
+}
 ```
 
  where:
@@ -553,36 +565,25 @@ Metric data can be filtered with following params:
  * `resource` id of resource (see [Resources](#resources)) for which data should be returned
  * `service` name of service (see [Services](#services)) for which data should be returned
  * `event_type` name of service (see [Event Types](#ows_service)) for which data should be returned
+ * `resource_type` name of resource type to filter by, for example `layer` to filter out urls/documents/maps from list.
  
 #### grouping metric data
 
 Additionally, in some cases client application may want to receive list of data points in one period for several resources (typical usage scenario: list top-most requested layers). In such case, metric data should be queried also with following params:
- * `group_by` - name of object which should be used for grouping. At the moment, only `resource` is available and handled.
- * `resource_type` name of resource type to filter by. For scenario above, `layer` can be used, so all non-layer resource types (documents, maps) will not be included.
- 
-Returned metric data items will have additional `resource` key, which will hold dictionary with keys `name` and `type`. Sample response:
-
+ * `group_by` - name of object which should be used for grouping. At the moment two grouping modes are available:
+   * `resource` - group by resource affected. This will produce metrics for the same label but each resource affected will be listed separately.
+   Returned metric data items will have additional `resource` key, which will hold dictionary with keys `name` and `type`. Sample response:
 ```
+GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_by=resource
+```
+   
+```json
 {
   "data": {
     "input_valid_from": "2017-09-01T00:00:00",
     "input_valid_to": "2017-09-08T13:50:34.024",
     "data": [
-      {
-        "valid_from": "2017-09-01T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-02T00:00:00"
-      },
-      {
-        "valid_from": "2017-09-02T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-03T00:00:00"
-      },
-      {
-        "valid_from": "2017-09-03T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-04T00:00:00"
-      },
+      ..
       {
         "valid_from": "2017-09-04T00:00:00",
         "data": [
@@ -617,21 +618,7 @@ Returned metric data items will have additional `resource` key, which will hold 
         ],
         "valid_to": "2017-09-05T00:00:00"
       },
-      {
-        "valid_from": "2017-09-05T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-06T00:00:00"
-      },
-      {
-        "valid_from": "2017-09-06T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-07T00:00:00"
-      },
-      {
-        "valid_from": "2017-09-07T00:00:00",
-        "data": [],
-        "valid_to": "2017-09-08T00:00:00"
-      },
+    ...
       {
         "valid_from": "2017-09-08T00:00:00",
         "data": [
@@ -703,7 +690,100 @@ Returned metric data items will have additional `resource` key, which will hold 
   }
 }
 ```
- 
+    * `resource_no_labels` - group by resource affected, but do not distinct by label. This will produce similar result as the other grouping, but it will not contain 'label' key.
+
+```
+GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=resource_no_label&event_type=view&resource_type=url
+```
+
+```json
+{
+    data: {
+        input_valid_from: "2018-07-10T15:13:50.784Z",
+        input_valid_to: "2018-07-11T15:13:50.784Z",
+        data: [
+        {
+            valid_from: "2018-07-10T15:13:50.784Z",
+            data: [
+            {
+                resource: {
+                    type: "url",
+                    name: "/layers/",
+                    id: 15
+                },
+                metric_count: 4,
+                val: 2,
+                min: "1.0000",
+                max: "1.0000",
+                sum: "4.0000",
+                samples_count: 4
+            },
+            {
+                resource: {
+                    type: "url",
+                    name: "/",
+                    id: 16
+                },
+                metric_count: 4,
+                val: 2,
+                min: "1.0000",
+                max: "4.0000",
+                sum: "7.0000",
+                samples_count: 7
+            },
+            {
+                resource: {
+                    type: "url",
+                    name: "/maps/",
+                    id: 17
+                },
+                metric_count: 4,
+                val: 2,
+                min: "1.0000",
+                max: "2.0000",
+                sum: "5.0000",
+                samples_count: 5
+            },
+            {
+                resource: {
+                    type: "url",
+                    name: "/maps/3",
+                    id: 18
+                },
+                metric_count: 1,
+                val: 1,
+                min: "1.0000",
+                max: "1.0000",
+                sum: "1.0000",
+                samples_count: 1
+            },
+            {
+                resource: {
+                    type: "url",
+                    name: "/maps/7",
+                    id: 20
+                },
+                metric_count: 1,
+                val: 1,
+                min: "1.0000",
+                max: "1.0000",
+                sum: "1.0000",
+                samples_count: 1
+            }
+            ],
+            valid_to: "2018-07-11T15:13:50.784Z"
+        }
+        ],
+        metric: "request.users",
+        interval: 86400,
+        type: "value",
+        axis_label: "Count",
+        label: null
+    }
+}
+```
+
+
 
 ##### Timestamps alignment
 
@@ -727,7 +807,8 @@ Exceptions are served with separate API endpoints. Those endpoints will return:
 
 ```
 GET /monitoring/api/exceptions/
-
+```
+```json
 {
   "exceptions": [
     {
@@ -775,7 +856,8 @@ Exception details:
 
 ```
 GET /monitoring/api/exceptions/30/
-
+```
+```json
 {
   "error_data": "Traceback (most recent call last):\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/handlers/base.py\", line 132, in get_response\n    response = wrapped_callback(request, *callback_args, **callback_kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 71, in view\n    return self.dispatch(request, *args, **kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 89, in dispatch\n    return handler(request, *args, **kwargs)\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/contrib/monitoring/views.py\", line 176, in get\n    return json_response({self.output_name: out})\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/utils.py\", line 619, in json_response\n    body = json.dumps(body, cls=DjangoJSONEncoder)\n  File \"/usr/lib64/python2.7/json/__init__.py\", line 251, in dumps\n    sort_keys=sort_keys, **kw).encode(obj)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 207, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 270, in iterencode\n    return _iterencode(o, 0)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/serializers/json.py\", line 115, in default\n    return super(DjangoJSONEncoder, self).default(o)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 184, in default\n    raise TypeError(repr(o) + \" is not JSON serializable\")\nTypeError: <Service: Service: local-geoserver@localhost> is not JSON serializable\n",
   "service": {
@@ -834,6 +916,7 @@ Autoconfiguration endpoint allows to perform monitoring configuration based on `
 
 ```
 POST /monitoring/api/autoconfigure/
-
+```
+```json
 {"status": "ok", "success": true, "errors": {}}
 ```
