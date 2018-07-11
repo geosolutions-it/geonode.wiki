@@ -127,6 +127,7 @@ GET /monitoring/api/resources/
       "id": 17,
       "name": "some map"
     },
+    ]
 }
 ```
 
@@ -193,71 +194,71 @@ GET /monitoring/api/event_types/
 ```
 ```json
 {
-    status: "ok",
-    errors: { },
-    data: {
-        key: "event_types"
+    "status": "ok",
+    "errors": { },
+    "data": {
+        "key": "event_types"
         },
-    event_types: [
+    "event_types": [
         {
-            name: "all"
+            "name": "all"
             },
         {
-            name: "other"
+            "name": "other"
             },
         {
-            name: "download"
+            "name": "download"
             },
         {
-            name: "view"
+            "name": "view"
             },
         {
-            name: "OWS:TMS"
+            "name": "OWS:TMS"
             },
         {
-            name: "OWS:WMS-C"
+            "name": "OWS:WMS-C"
             },
         {
-            name: "OWS:WMTS"
+            "name": "OWS:WMTS"
             },
         {
-            name: "OWS:WCS"
+            "name": "OWS:WCS"
             },
         {
-            name: "OWS:WFS"
+            "name": "OWS:WFS"
             },
         {
-            name: "OWS:WMS"
+            "name": "OWS:WMS"
             },
         {
-            name: "OWS:WPS"
+            "name": "OWS:WPS"
             },
         {
-            name: "OWS:ALL"
+            "name": "OWS:ALL"
             },
         {
-            name: "create"
+            "name": "create"
             },
         {
-            name: "upload"
+            "name": "upload"
             },
         {
-            name: "change"
+            "name": "change"
             },
         {
-            name: "change_metadata"
+            "name": "change_metadata"
             },
         {
-            name: "view_metadata"
+            "name": "view_metadata"
             },
         {
-            name: "publish"
+            "name": "publish"
             },
         {
-            name: "remove"
+            "name": "remove"
             }
         ],
-        success: true
+        "success": true
         }
 ```
 
@@ -381,17 +382,18 @@ GET /monitoring/api/metrics/
     { "service": "geoserver",
       "metrics": [..]
     }
+    ]
 }
 ```
 
 Metrics are grouped by service. Each metric has following structure:
 
 ```json
-        {
-          "type": "count",
-          "name": "request.ip",
-          "unit": "Count"
-        }
+{
+    "type": "count",
+    "name": "request.ip",
+    "unit": "Count"
+}
 ```
 where:
  * `type` is a metric data type (it can be count, value or rate). This is internal description of how to deal with aggregation of data for metric.
@@ -520,7 +522,7 @@ Metric data item is build as following structure:
 ```json
 {
     "valid_from": "2017-08-03T13:00:00",
-    "valid_to": "2017-08-03T14:00:00"
+    "valid_to": "2017-08-03T14:00:00",
     "data": [
     {
         "samples_count": 37,
@@ -698,87 +700,87 @@ GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_b
 
 ```json
 {
-    data: {
-        input_valid_from: "2018-07-10T15:13:50.784Z",
-        input_valid_to: "2018-07-11T15:13:50.784Z",
-        data: [
+    "data": {
+        "input_valid_from": "2018-07-10T15:13:50.784Z",
+        "input_valid_to": "2018-07-11T15:13:50.784Z",
+        "data": [
         {
-            valid_from: "2018-07-10T15:13:50.784Z",
-            data: [
+            "val"id_from: "2018-07-10T15:13:50.784Z",
+            "data": [
             {
-                resource: {
-                    type: "url",
-                    name: "/layers/",
-                    id: 15
+                "resource": {
+                    "type": "url",
+                    "name": "/layers/",
+                    "id": 15
                 },
-                metric_count: 4,
-                val: 2,
-                min: "1.0000",
-                max: "1.0000",
-                sum: "4.0000",
-                samples_count: 4
+                "metric_count": 4,
+                "val": 2,
+                "min": "1.0000",
+                "max": "1.0000",
+                "sum": "4.0000",
+                "samples_count": 4
             },
             {
-                resource: {
-                    type: "url",
-                    name: "/",
-                    id: 16
+                "resource": {
+                    "type": "url",
+                    "name": "/",
+                    "id": 16
                 },
-                metric_count: 4,
-                val: 2,
-                min: "1.0000",
-                max: "4.0000",
-                sum: "7.0000",
-                samples_count: 7
+                "metric_count": 4,
+                "val": 2,
+                "min": "1.0000",
+                "max": "4.0000",
+                "sum": "7.0000",
+                "samples_count": 7
             },
             {
-                resource: {
-                    type: "url",
-                    name: "/maps/",
-                    id: 17
+                "resource": {
+                    "type": "url",
+                    "name": "/maps/",
+                    "id": 17
                 },
-                metric_count: 4,
-                val: 2,
-                min: "1.0000",
-                max: "2.0000",
-                sum: "5.0000",
-                samples_count: 5
+                "metric_count": 4,
+                "val": 2,
+                "min": "1.0000",
+                "max": "2.0000",
+                "sum": "5.0000",
+                "samples_count": 5
             },
             {
-                resource: {
-                    type: "url",
-                    name: "/maps/3",
-                    id: 18
+                "resource": {
+                    "type": "url",
+                    "name": "/maps/3",
+                    "id": 18
                 },
-                metric_count: 1,
-                val: 1,
-                min: "1.0000",
-                max: "1.0000",
-                sum: "1.0000",
-                samples_count: 1
+                "metric_count": 1,
+                "val": 1,
+                "min": "1.0000",
+                "max": "1.0000",
+                "sum": "1.0000",
+                "samples_count": 1
             },
             {
-                resource: {
-                    type: "url",
-                    name: "/maps/7",
-                    id: 20
+                "resource": {
+                    "type": "url",
+                    "name": "/maps/7",
+                    "id": 20
                 },
-                metric_count: 1,
-                val: 1,
-                min: "1.0000",
-                max: "1.0000",
-                sum: "1.0000",
-                samples_count: 1
+                "metric_count": 1,
+                "val": 1,
+                "min": "1.0000",
+                "max": "1.0000",
+                "sum": "1.0000",
+                "samples_count": 1
             }
             ],
-            valid_to: "2018-07-11T15:13:50.784Z"
+            "valid_to": "2018-07-11T15:13:50.784Z"
         }
         ],
-        metric: "request.users",
-        interval: 86400,
-        type: "value",
-        axis_label: "Count",
-        label: null
+        "metric": "request.users",
+        "interval": 86400,
+        "type": ""val"ue",
+        "axis_label": "Count",
+        "label": null
     }
 }
 ```
