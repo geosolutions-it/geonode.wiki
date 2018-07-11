@@ -778,12 +778,49 @@ GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_b
         ],
         "metric": "request.users",
         "interval": 86400,
-        "type": ""val"ue",
+        "type": "value",
         "axis_label": "Count",
         "label": null
     }
 }
 ```
+
+        * `label` - group by label. This will return number of unique label occurrences within selected period.
+        
+```
+GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=label
+```
+
+```json
+{
+  "data": {
+    "input_valid_from": "2018-07-10T16:29:08.982Z",
+    "input_valid_to": "2018-07-11T16:29:08.982Z",
+    "data": [
+      {
+        "valid_from": "2018-07-10T16:29:08.982Z",
+        "data": [
+          {
+            "samples_count": 243,
+            "val": 13,
+            "min": "0.0000",
+            "max": "25.0000",
+            "sum": "243.0000",
+            "metric_count": 124
+          }
+        ],
+        "valid_to": "2018-07-11T16:29:08.982Z"
+      }
+    ],
+    "metric": "request.users",
+    "interval": 86400.0,
+    "type": "value",
+    "axis_label": "Count",
+    "label": null
+  }
+}
+```
+
 
 
 
@@ -921,4 +958,8 @@ POST /monitoring/api/autoconfigure/
 ```
 ```json
 {"status": "ok", "success": true, "errors": {}}
+```
+
+```json
+{"status": "ok", "errors": {}, "data": {"key": "event_types"}, "event_types": [{"name": "TMS"}, {"name": "WMS-C"}, {"name": "WMTS"}, {"name": "WCS"}, {"name": "WFS"}, {"name": "WMS"}, {"name": "WPS"}, {"name": "all"}, {"name": "other"}, {"name": "download"}, {"name": "view"}, {"name": "OWS:TMS"}, {"name": "OWS:WMS-C"}, {"name": "OWS:WMTS"}, {"name": "OWS:WCS"}, {"name": "OWS:WFS"}, {"name": "OWS:WMS"}, {"name": "OWS:WPS"}, {"name": "OWS:ALL"}, {"name": "create"}, {"name": "upload"}, {"name": "change"}, {"name": "change_metadata"}, {"name": "view_metadata"}, {"name": "publish"}, {"name": "remove"}], "success": true}
 ```
