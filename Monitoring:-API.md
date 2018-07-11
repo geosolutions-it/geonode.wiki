@@ -578,7 +578,6 @@ Additionally, in some cases client application may want to receive list of data 
 ```
 GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_by=resource
 ```
-   
 ```json
 {
   "data": {
@@ -619,67 +618,7 @@ GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_b
           }
         ],
         "valid_to": "2017-09-05T00:00:00"
-      },
-    ...
-      {
-        "valid_from": "2017-09-08T00:00:00",
-        "data": [
-          {
-            "resource": {
-              "type": "layer",
-              "name": "nurc:Arc_Sample"
-            },
-            "samples_count": 210,
-            "val": "210.0000",
-            "min": "70.0000",
-            "max": "70.0000",
-            "sum": "210.0000",
-            "label": "count",
-            "metric_count": 3,
-            "id": 10
-          },
-          {
-            "resource": {
-              "type": "layer",
-              "name": "geosolutions:NaturalEarth"
-            },
-            "samples_count": 48,
-            "val": "48.0000",
-            "min": "8.0000",
-            "max": "8.0000",
-            "sum": "48.0000",
-            "label": "count",
-            "metric_count": 6,
-            "id": 28
-          },
-          {
-            "resource": {
-              "type": "layer",
-              "name": "topp:states"
-            },
-            "samples_count": 24,
-            "val": "24.0000",
-            "min": "1.0000",
-            "max": "3.0000",
-            "sum": "24.0000",
-            "label": "count",
-            "metric_count": 13,
-            "id": 2
-          },
-          {
-            "resource": {
-              "type": "layer",
-              "name": "lhtac:county"
-            },
-            "samples_count": 3,
-            "val": "3.0000",
-            "min": "1.0000",
-            "max": "1.0000",
-            "sum": "3.0000",
-            "label": "count",
-            "metric_count": 3,
-            "id": 29
-          }
+      }
         ],
         "valid_to": "2017-09-09T00:00:00"
       }
@@ -692,7 +631,7 @@ GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_b
   }
 }
 ```
-    * `resource_no_labels` - group by resource affected, but do not distinct by label. This will produce similar result as the other grouping, but it will not contain 'label' key.
+   * `resource_no_labels` - group by resource affected, but do not distinct by label. This will produce similar result as the other grouping, but it will not contain 'label' key.
 
 ```
 GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=resource_no_label&event_type=view&resource_type=url
@@ -785,7 +724,7 @@ GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_b
 }
 ```
 
-        * `label` - group by label. This will return number of unique label occurrences within selected period.
+   * `label` - group by label. This will return number of unique label occurrences within selected period.
         
 ```
 GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=label
