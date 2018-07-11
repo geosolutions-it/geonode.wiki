@@ -262,6 +262,10 @@ GET /monitoring/api/event_types/
         }
 ```
 
+Event types starting with `OWS:` prefix mean they're related to OWS service. `OWS:ALL` is a cumulative event type, which keeps requests for any OWS.
+
+Event type `other` means request not related to OWS. This is alos cumulative event type, and should be used as a baseline of all non-ows requests.
+
 #### Label
 
 Label is a description of subset of metric data that is not described by resources (it's not served as logical data set). Things that can be described with label:
