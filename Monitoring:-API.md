@@ -18,9 +18,7 @@ Monitoring collects data periodically, in fixed periods (usually 1 minute). Each
 
 Host is a physical or virtualized instance, on which specific service (GeoNode or GeoServer) is running. This entity is not monitored, but it's used to group services by their deployment location. Hosts list is available in API in `/api/hosts/` endpoint:
 
-```
-GET /monitoring/api/hosts/
-```
+`GET /monitoring/api/hosts/`
 ```json
 {
   "hosts": [
@@ -38,9 +36,7 @@ While host is not monitored directly, some service types (and services of those 
 
 Service is a name of monitored service. Services are configurable from admin interface, and exposed in API in `/api/services/`:
 
-```
-GET /monitoring/api/services/
-```
+`GET /monitoring/api/services/`
 ```json
 {
   "services": [
@@ -96,14 +92,13 @@ Resource is an object that can be served by GeoNode or GeoServer. There are seve
  * layer
  * document
  * map
+ * url
 
 Resource can be served from either GeoNode or GeoServer. We don't check if specific resource actually exists, just keep list of items used and recorded for monitoring. Also, it won't show renames/copies/moves of the same resource. 
 
 Resources list is available in `/api/resources/` endpoint:
 
-```
-GET /monitoring/api/resources/
-```
+`GET /monitoring/api/resources/`
 ```json
 {
   "resources": [
@@ -145,9 +140,7 @@ Resources list can be filtered with following query sting arguments:
 
 Example:
 
-```
-GET /monitoring/api/resources/?resource_type=layer&metric_name=request.count&valid_from=2017-08-01
-```
+`GET /monitoring/api/resources/?resource_type=layer&metric_name=request.count&valid_from=2017-08-01`
 ```json
 {
   "resources": [
@@ -189,9 +182,7 @@ GET /monitoring/api/resources/?resource_type=layer&metric_name=request.count&val
 
 Event Types describe the way resources were used in GeoNode. Resource can be accessed as a regular view (throuhg GeoNode, like `/layers/X` url), or through OWS request. Full list of Event Types handled is available in `/api/event_types/` endpoint:
 
-```
-GET /monitoring/api/event_types/
-```
+`GET /monitoring/api/event_types/`
 ```json
 {
     "status": "ok",
@@ -264,13 +255,16 @@ GET /monitoring/api/event_types/
 
 Event types starting with `OWS:` prefix mean they're related to OWS service. `OWS:ALL` is a cumulative event type, which keeps requests for any OWS.
 
-Event type `other` means request not related to OWS. This is alos cumulative event type, and should be used as a baseline of all non-ows requests.
+Event type `other` means request not related to OWS. This is also cumulative event type, and should be used as a baseline of all non-ows requests.
+
+Event type `all` means any request.
 
 #### Label
 
 Label is a description of subset of metric data that is not described by resources (it's not served as logical data set). Things that can be described with label:
- * volume mount point.
- * network interface name.
+ * user tracking id
+ * volume mount point
+ * network interface name
  * request path
  * request method
  * response status code
@@ -278,9 +272,7 @@ Label is a description of subset of metric data that is not described by resourc
 
  List of all labels recorded is available in `/api/labels/` endpoint:
 
-```
-GET /monitoring/api/labels/
-```
+`GET /monitoring/api/labels/`
 ```json
 {
   "labels": [
@@ -320,9 +312,7 @@ Each metric data set will have at least one label attached. List of labels can b
 
 Example:
 
-```
-GET /monitoring/api/labels/?metric_name=request.ua&valid_from=2017-08-05
-```
+`GET /monitoring/api/labels/?metric_name=request.ua&valid_from=2017-08-05`
 
 ```json
 {
@@ -360,9 +350,7 @@ Each service type has a set of metrics available. Application-level services wil
 
 Full list of metrics is available in `/api/metrics/` endpoint. Returned list is not filterable. Sample response:
 
-```
-GET /monitoring/api/metrics/
-```
+`GET /monitoring/api/metrics/`
 
 ```json
 {
@@ -415,9 +403,7 @@ API endpoint is: `/api/metric_data/METRIC_NAME/`:
 
 Sample request for `request.ua` metric in specific time window (between 10am and 2pm of 2017-08-03) and data granularity (1h)
 
-```
-GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&valid_to=2017-08-03%2014:00:00&interval=3600
-```
+`GET /monitoring/api/metric_data/request.ua/?valid_from=2017-08-03%2010:00:00&valid_to=2017-08-03%2014:00:00&interval=3600`
 
 ```json
 {
@@ -561,7 +547,9 @@ Metric data item is build as following structure:
    * `min`, `max`, `sum` are helper statistical values to give insight on data used,
    * `samples_count` is a sum of all samples counts (actual requests) used for this calculation
    * `metric_count` is a number of metric data used to calculate the value.
-
+   optionally can contain:
+   * `resource` key with resource structure (`id`, `name`, `type`). This element will be visible when grouping by resource is used
+   * `event_type` key with name of event type related to rest of row. This element will be visible when grouping by event type is used
 
 Metric data can be filtered with following params:
  * `valid_from` timestamp (date or date + time) meaning that data should be newer than this timestamp
@@ -571,7 +559,7 @@ Metric data can be filtered with following params:
  * `resource` id of resource (see [Resources](#resources)) for which data should be returned
  * `service` name of service (see [Services](#services)) for which data should be returned
  * `event_type` name of service (see [Event Types](#ows_service)) for which data should be returned
- * `resource_type` name of resource type to filter by, for example `layer` to filter out urls/documents/maps from list.
+ * `resource_type` name of resource type to filter by, for example `layer` to show only data for layer objects (exclude urls, documents, maps).
  
 #### grouping metric data
 
@@ -579,9 +567,7 @@ Additionally, in some cases client application may want to receive list of data 
  * `group_by` - name of object which should be used for grouping. At the moment two grouping modes are available:
    * `resource` - group by resource affected. This will produce metrics for the same label but each resource affected will be listed separately.
    Returned metric data items will have additional `resource` key, which will hold dictionary with keys `name` and `type`. Sample response:
-```
-GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_by=resource
-```
+`GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_by=resource`
 ```json
 {
   "data": {
@@ -637,9 +623,7 @@ GET /monitoring/api/metric_data/request.count/?last=86400&interval=86400&group_b
 ```
    * `resource_no_labels` - group by resource affected, but do not distinct by label. This will produce similar result as the other grouping, but it will not contain 'label' key.
 
-```
-GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=resource_no_label&event_type=view&resource_type=url
-```
+`GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=resource_no_label&event_type=view&resource_type=url`
 
 ```json
 {
@@ -730,9 +714,7 @@ GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_b
 
    * `label` - group by label. This will return number of unique label occurrences within selected period.
         
-```
-GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=label
-```
+`GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_by=label`
 
 ```json
 {
@@ -763,7 +745,9 @@ GET /monitoring/api/metric_data/request.users/?last=86400&interval=86400&group_b
   }
 }
 ```
-
+   * `event_type` - group by event type. This will expose `event_type` field in data items. Grouping will return number of requests per each event type.
+   * `event_type_on_label` - group by event type but use label to do grouping (instead of metric data value). This will expose `event_type` field in data items. Grouping will return number of requests per label (especially for `request.users`, which uses label field as tracking id value, see [User Analytics](Monitoring:-User-Analytics)).
+  
 
 
 
@@ -787,9 +771,7 @@ Exceptions are served with separate API endpoints. Those endpoints will return:
 
  List of exceptions is available in `/api/exceptions/` endpoint:
 
-```
-GET /monitoring/api/exceptions/
-```
+`GET /monitoring/api/exceptions/`
 ```json
 {
   "exceptions": [
@@ -836,9 +818,7 @@ Each exception in list contains:
 
 Exception details:
 
-```
-GET /monitoring/api/exceptions/30/
-```
+`GET /monitoring/api/exceptions/30/`
 ```json
 {
   "error_data": "Traceback (most recent call last):\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/handlers/base.py\", line 132, in get_response\n    response = wrapped_callback(request, *callback_args, **callback_kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 71, in view\n    return self.dispatch(request, *args, **kwargs)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/views/generic/base.py\", line 89, in dispatch\n    return handler(request, *args, **kwargs)\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/contrib/monitoring/views.py\", line 176, in get\n    return json_response({self.output_name: out})\n  File \"/mnt/work/cezio/geosolutions/repos/geonode/geonode/utils.py\", line 619, in json_response\n    body = json.dumps(body, cls=DjangoJSONEncoder)\n  File \"/usr/lib64/python2.7/json/__init__.py\", line 251, in dumps\n    sort_keys=sort_keys, **kw).encode(obj)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 207, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 270, in iterencode\n    return _iterencode(o, 0)\n  File \"/home/cezio/.virtualenvs/geonode/lib/python2.7/site-packages/django/core/serializers/json.py\", line 115, in default\n    return super(DjangoJSONEncoder, self).default(o)\n  File \"/usr/lib64/python2.7/json/encoder.py\", line 184, in default\n    raise TypeError(repr(o) + \" is not JSON serializable\")\nTypeError: <Service: Service: local-geoserver@localhost> is not JSON serializable\n",
