@@ -746,7 +746,7 @@ Additionally, in some cases client application may want to receive list of data 
 }
 ```
    * `event_type` - group by event type. This will expose `event_type` field in data items. Grouping will return number of requests per each event type.
-   * `event_type_on_label` - group by event type but use label to do grouping (instead of metric data value). This will expose `event_type` field in data items. Grouping will return number of requests per label (especially for `request.users`, which uses label field as tracking id value, see [User Analytics](Monitoring:-User-Analytics)).
+   * `event_type_on_label` - group by event type but use label to do grouping (instead of metric data value). This will expose `event_type` field in data items. Grouping will return number of requests per label (especially for `request.users`, which uses label field as tracking id value, see [User Analytics](https://github.com/geosolutions-it/geonode/wiki/Monitoring:-User-Analytics)).
   
 
 
@@ -876,13 +876,7 @@ Details contain:
 
 Autoconfiguration endpoint allows to perform monitoring configuration based on `settings` values. This API endpoint is available to superusers/staff only. Response is wrapped with standard envelope.
 
-```
-POST /monitoring/api/autoconfigure/
-```
+`POST /monitoring/api/autoconfigure/`
 ```json
 {"status": "ok", "success": true, "errors": {}}
-```
-
-```json
-{"status": "ok", "errors": {}, "data": {"key": "event_types"}, "event_types": [{"name": "TMS"}, {"name": "WMS-C"}, {"name": "WMTS"}, {"name": "WCS"}, {"name": "WFS"}, {"name": "WMS"}, {"name": "WPS"}, {"name": "all"}, {"name": "other"}, {"name": "download"}, {"name": "view"}, {"name": "OWS:TMS"}, {"name": "OWS:WMS-C"}, {"name": "OWS:WMTS"}, {"name": "OWS:WCS"}, {"name": "OWS:WFS"}, {"name": "OWS:WMS"}, {"name": "OWS:WPS"}, {"name": "OWS:ALL"}, {"name": "create"}, {"name": "upload"}, {"name": "change"}, {"name": "change_metadata"}, {"name": "view_metadata"}, {"name": "publish"}, {"name": "remove"}], "success": true}
 ```
