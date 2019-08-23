@@ -178,6 +178,61 @@ Example:
 }
 ```
 
+#### Resource Types
+
+Resource Types describe which types of resource the GeoNode monitoring consider. 
+To retrieve the full list of Resource Types the `/api/resource_types/` is available:
+
+`GET /monitoring/api/resource_types/`
+```json
+{
+  "status": "ok",
+  "data": {
+    "key": "resource_types"
+  },
+  "errors": {},
+  "resource_types": [
+    {
+      "type": "No resource",
+      "name": ""
+    },
+    {
+      "type": "Layer",
+      "name": "layer"
+    },
+    {
+      "type": "Map",
+      "name": "map"
+    },
+    {
+      "type": "Resource base",
+      "name": "resource_base"
+    },
+    {
+      "type": "Document",
+      "name": "document"
+    },
+    {
+      "type": "Style",
+      "name": "style"
+    },
+    {
+      "type": "Admin",
+      "name": "admin"
+    },
+    {
+      "type": "URL",
+      "name": "url"
+    },
+    {
+      "type": "Other",
+      "name": "other"
+    }
+  ],
+  "success": true
+}
+```
+
 #### Event Types
 
 Event Types describe the way resources were used in GeoNode. Resource can be accessed as a regular view (throuhg GeoNode, like `/layers/X` url), or through OWS request. Full list of Event Types handled is available in `/api/event_types/` endpoint:

@@ -18,7 +18,7 @@ UA should provide information about GeoNode resources usage at user level (not r
 
  * only ows related
  
-`GET /monitoring/api/metric_data/request.users/?last=(x*86400)&interval=86400&group_by=label&event_type=ows`
+`GET /monitoring/api/metric_data/request.users/?last=(x*86400)&interval=86400&group_by=label&event_type=OWS:ALL`
 
 ```json
 {
